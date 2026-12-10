@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/utils/playback_utils.dart';
 
 enum PlayerStatus { idle, loading, playing, paused, buffering, error, ended }
 
@@ -33,6 +34,13 @@ class MediaItem {
     if (title.isNotEmpty) return title;
     return p.basenameWithoutExtension(path);
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) || other is MediaItem && other.path == path;
+
+  @override
+  int get hashCode => path.hashCode;
 }
 
 class PlayerController extends ChangeNotifier {
@@ -69,6 +77,9 @@ class PlayerController extends ChangeNotifier {
   Duration _duration = Duration.zero;
   Duration get duration => _duration;
 
+  /// Time left in the current item, for the remaining-time display.
+  Duration get remaining => remainingPlaybackTime(_position, _duration);
+
   double _volume = AppConstants.defaultVolume;
   double get volume => _volume;
 
@@ -83,6 +94,18 @@ class PlayerController extends ChangeNotifier {
 
   bool _shuffle = false;
   bool get shuffle => _shuffle;
+
+  bool _autoPlayNext = true;
+  bool get autoPlayNext => _autoPlayNext;
+
+  bool _resumePlayback = true;
+  bool get resumePlayback => _resumePlayback;
+
+  /// Wired from SettingsController in app.dart.
+  void setAutoPlayNext(bool value) => _autoPlayNext = value;
+
+  /// Wired from SettingsController in app.dart.
+  void setResumePlayback(bool value) => _resumePlayback = value;
 
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
@@ -102,77 +125,101 @@ class PlayerController extends ChangeNotifier {
   final List<MediaItem> _favorites = [];
   List<MediaItem> get favorites => List.unmodifiable(_favorites);
 
-  // Subtitles
-  List<String> _subtitleTracks = [];
-  List<String> get subtitleTracks => _subtitleTracks;
-  int _activeSubtitle = -1; // -1 = off, 0 = auto, >0 index
+  final List<StreamSubscription<dynamic>> _subscriptions = [];
+
+  // Subtitles. The real media_kit track objects are kept so a chosen track
+  // can actually be selected; the synthetic 'auto'/'no' entries media_kit
+  // reports alongside them are filtered out.
+  List<SubtitleTrack> _subtitleTrackObjects = [];
+  List<String> get subtitleTracks =>
+      _subtitleTrackObjects.map(_subtitleLabel).toList();
+  int _activeSubtitle = -1; // -1 = off, 0 = auto, >0 = track index + 1
   int get activeSubtitle => _activeSubtitle;
 
-  // Audio tracks
-  List<String> _audioTracks = [];
-  List<String> get audioTracks => _audioTracks;
-  int _activeAudio = 0;
+  // Audio tracks, same approach as subtitles.
+  List<AudioTrack> _audioTrackObjects = [];
+  List<String> get audioTracks => _audioTrackObjects.map(_audioLabel).toList();
+  int _activeAudio = -1; // -1 = auto, >=0 = track index
   int get activeAudio => _activeAudio;
+
+  static String _audioLabel(AudioTrack track) {
+    final parts = [track.title, track.language]
+        .where((e) => e != null && e.isNotEmpty)
+        .cast<String>()
+        .toList();
+    return parts.isEmpty ? 'Track ${track.id}' : parts.join(' · ');
+  }
+
+  static String _subtitleLabel(SubtitleTrack track) {
+    final parts = [track.title, track.language]
+        .where((e) => e != null && e.isNotEmpty)
+        .cast<String>()
+        .toList();
+    return parts.isEmpty ? 'Track ${track.id}' : parts.join(' · ');
+  }
 
   // Position persistence
   final Map<String, Duration> _positions = {};
 
   void _bindEvents() {
-    _player.stream.playing.listen((playing) {
+    _subscriptions.add(_player.stream.playing.listen((playing) {
       if (playing) {
         _status = PlayerStatus.playing;
       } else if (_status == PlayerStatus.playing) {
         _status = PlayerStatus.paused;
       }
       notifyListeners();
-    });
+    }));
 
-    _player.stream.buffering.listen((buffering) {
+    _subscriptions.add(_player.stream.buffering.listen((buffering) {
       if (buffering && _status == PlayerStatus.playing) {
         _status = PlayerStatus.buffering;
       } else if (!buffering && _status == PlayerStatus.buffering) {
         _status = PlayerStatus.playing;
       }
       notifyListeners();
-    });
+    }));
 
-    _player.stream.position.listen((pos) {
+    _subscriptions.add(_player.stream.position.listen((pos) {
       _position = pos;
       notifyListeners();
-    });
+    }));
 
-    _player.stream.duration.listen((dur) {
+    _subscriptions.add(_player.stream.duration.listen((dur) {
       _duration = dur;
       notifyListeners();
-    });
+    }));
 
-    _player.stream.volume.listen((v) {
+    _subscriptions.add(_player.stream.volume.listen((v) {
       _volume = v / 100.0;
       notifyListeners();
-    });
+    }));
 
-    _player.stream.rate.listen((r) {
+    _subscriptions.add(_player.stream.rate.listen((r) {
       _speed = r;
       notifyListeners();
-    });
+    }));
 
-    _player.stream.error.listen((err) {
+    _subscriptions.add(_player.stream.error.listen((err) {
       _errorMessage = err;
       _status = PlayerStatus.error;
       notifyListeners();
-    });
+    }));
 
-    _player.stream.completed.listen((completed) {
+    _subscriptions.add(_player.stream.completed.listen((completed) {
       if (completed) {
         _onCompleted();
       }
-    });
+    }));
 
-    _player.stream.tracks.listen((tracks) {
-      _subtitleTracks = tracks.subtitle.map((t) => t.id).toList();
-      _audioTracks = tracks.audio.map((t) => t.id).toList();
+    _subscriptions.add(_player.stream.tracks.listen((tracks) {
+      _subtitleTrackObjects = tracks.subtitle
+          .where((t) => !isSyntheticTrackId(t.id))
+          .toList();
+      _audioTrackObjects =
+          tracks.audio.where((t) => !isSyntheticTrackId(t.id)).toList();
       notifyListeners();
-    });
+    }));
   }
 
   Future<void> open(MediaItem item,
@@ -193,9 +240,15 @@ class PlayerController extends ChangeNotifier {
 
     _current = item;
     _addToRecent(item);
+    _position = Duration.zero;
+    _duration = Duration.zero;
+    _subtitleTrackObjects = [];
+    _audioTrackObjects = [];
+    _activeSubtitle = -1;
+    _activeAudio = -1;
 
     // Restore position if enabled.
-    final saved = _positions[item.path];
+    final saved = _resumePlayback ? _positions[item.path] : null;
     try {
       await _player.open(Media(item.path), play: true);
       if (saved != null && saved > Duration.zero) {
@@ -326,10 +379,12 @@ class PlayerController extends ChangeNotifier {
     if (_playlist.isEmpty) return;
     int nextIndex;
     if (_shuffle) {
-      nextIndex = (_playlistIndex +
-              1 +
-              (DateTime.now().millisecond % _playlist.length)) %
-          _playlist.length;
+      final shuffled = shuffleNextIndex(
+        currentIndex: _playlistIndex,
+        length: _playlist.length,
+      );
+      if (shuffled == null) return;
+      nextIndex = shuffled;
     } else {
       nextIndex = _playlistIndex + 1;
       if (nextIndex >= _playlist.length) {
@@ -345,6 +400,11 @@ class PlayerController extends ChangeNotifier {
 
   Future<void> previous() async {
     if (_playlist.isEmpty) return;
+    // A few seconds in, "previous" restarts the current track.
+    if (shouldRestartCurrentTrack(_position)) {
+      await seek(Duration.zero);
+      return;
+    }
     int prevIndex = _playlistIndex - 1;
     if (prevIndex < 0) {
       if (_looping) {
@@ -358,9 +418,15 @@ class PlayerController extends ChangeNotifier {
 
   void _onCompleted() {
     _status = PlayerStatus.ended;
-    _savePosition();
+    // Finished: forget the resume position so reopening starts over
+    // instead of seeking back to the end.
+    if (_current != null) _positions.remove(_current!.path);
     notifyListeners();
-    // auto play next handled by settings; controller just notifies.
+    if (_looping && _playlist.length <= 1) {
+      seek(Duration.zero).then((_) => play());
+    } else if (_autoPlayNext) {
+      next();
+    }
   }
 
   void _addToRecent(MediaItem item) {
@@ -386,34 +452,43 @@ class PlayerController extends ChangeNotifier {
   bool isFavorite(String path) => _favorites.any((e) => e.path == path);
 
   void _savePosition() {
-    if (_current != null) {
+    if (_current == null) return;
+    if (shouldClearSavedPosition(_position, _duration)) {
+      _positions.remove(_current!.path);
+    } else if (_position > Duration.zero) {
       _positions[_current!.path] = _position;
     }
   }
 
+  /// [index]: -1 = off, 0 = auto, >0 = subtitle track `index - 1`.
   Future<void> setSubtitleTrack(int index) async {
-    _activeSubtitle = index;
-    // media_kit track selection
     try {
       if (index == -1) {
         await _player.setSubtitleTrack(SubtitleTrack.no());
       } else if (index == 0) {
         await _player.setSubtitleTrack(SubtitleTrack.auto());
-      } else if (index - 1 < _subtitleTracks.length) {
-        // best-effort
+      } else if (index - 1 < _subtitleTrackObjects.length) {
+        await _player
+            .setSubtitleTrack(_subtitleTrackObjects[index - 1]);
+      } else {
+        return;
       }
+      _activeSubtitle = index;
     } catch (_) {}
     notifyListeners();
   }
 
+  /// [index]: -1 = auto, >=0 = audio track `index`.
   Future<void> setAudioTrack(int index) async {
-    _activeAudio = index;
     try {
-      if (index == 0) {
+      if (index == -1) {
         await _player.setAudioTrack(AudioTrack.auto());
+      } else if (index >= 0 && index < _audioTrackObjects.length) {
+        await _player.setAudioTrack(_audioTrackObjects[index]);
       } else {
-        await _player.setAudioTrack(AudioTrack.no());
+        return;
       }
+      _activeAudio = index;
     } catch (_) {}
     notifyListeners();
   }
@@ -439,6 +514,9 @@ class PlayerController extends ChangeNotifier {
   void dispose() {
     _hideControlsTimer?.cancel();
     _positionTimer?.cancel();
+    for (final subscription in _subscriptions) {
+      subscription.cancel();
+    }
     _savePosition();
     _player.dispose();
     super.dispose();
