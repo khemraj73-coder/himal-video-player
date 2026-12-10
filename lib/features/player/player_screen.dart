@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/utils/playback_utils.dart';
 import 'player_controller.dart';
 
 class PlayerScreen extends StatefulWidget {
@@ -179,7 +180,9 @@ class _ControlsOverlay extends StatelessWidget {
                           inactiveColor: AppColors.seekBarInactive,
                         ),
                       ),
-                      Text(_fmt(pc.duration),
+                      Text(
+                          '${_fmt(pc.duration)}  '
+                          '${formatRemainingTime(pc.position, pc.duration)}',
                           style: const TextStyle(
                               color: Colors.white, fontSize: 12)),
                     ],
@@ -251,13 +254,7 @@ class _ControlsOverlay extends StatelessWidget {
     );
   }
 
-  String _fmt(Duration d) {
-    final h = d.inHours;
-    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    if (h > 0) return '$h:$m:$s';
-    return '$m:$s';
-  }
+  String _fmt(Duration d) => formatPlaybackDuration(d);
 
   void _showMoreMenu(BuildContext context, PlayerController pc) {
     showModalBottomSheet(
@@ -341,7 +338,7 @@ class _ControlsOverlay extends StatelessWidget {
             ),
             ...pc.subtitleTracks.asMap().entries.map(
                   (e) => ListTile(
-                    title: Text('Track ${e.key + 1}'),
+                    title: Text(e.value),
                     trailing: pc.activeSubtitle == e.key + 1
                         ? const Icon(Icons.check)
                         : null,
@@ -372,9 +369,17 @@ class _ControlsOverlay extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            ListTile(
+              title: const Text('Auto'),
+              trailing: pc.activeAudio == -1 ? const Icon(Icons.check) : null,
+              onTap: () {
+                pc.setAudioTrack(-1);
+                Navigator.pop(context);
+              },
+            ),
             ...pc.audioTracks.asMap().entries.map(
                   (e) => ListTile(
-                    title: Text('Track ${e.key + 1}'),
+                    title: Text(e.value),
                     trailing: pc.activeAudio == e.key
                         ? const Icon(Icons.check)
                         : null,

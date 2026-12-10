@@ -4,13 +4,15 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../constants/app_constants.dart';
+
 class UpdateService {
   UpdateService._();
   static final UpdateService instance = UpdateService._();
 
   static const String _owner = 'khemraj73-coder';
   static const String _repo = 'himal-video-player';
-  static const String _currentVersion = '1.0.0';
+  static const String _currentVersion = AppConstants.appVersion;
 
   Future<UpdateInfo?> checkForUpdate() async {
     try {

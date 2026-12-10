@@ -14,7 +14,15 @@ class HimalApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => SettingsController()),
-        ChangeNotifierProvider(create: (_) => PlayerController()),
+        ChangeNotifierProxyProvider<SettingsController, PlayerController>(
+          create: (_) => PlayerController(),
+          update: (_, settings, player) {
+            final controller = player ?? PlayerController();
+            controller.setAutoPlayNext(settings.autoPlayNext);
+            controller.setResumePlayback(settings.resumePlayback);
+            return controller;
+          },
+        ),
       ],
       child: Consumer<SettingsController>(
         builder: (context, settings, _) {
