@@ -198,8 +198,9 @@ class SettingsScreen extends StatelessWidget {
           const _Section(title: 'About'),
           ListTile(
             leading: const Icon(Icons.info_outline),
-            title: Text('HIMAL Video Player'),
-            subtitle: Text('Version ${AppConstants.appVersion} • Free & Open Source (MIT)'),
+            title: const Text('HIMAL Video Player'),
+            subtitle: const Text(
+                'Version ${AppConstants.appVersion} • Free & Open Source (MIT)'),
           ),
           const Padding(
             padding: EdgeInsets.all(16),
