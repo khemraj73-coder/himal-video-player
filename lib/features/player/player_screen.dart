@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:provider/provider.dart';
+import 'package:window_manager/window_manager.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
@@ -241,7 +243,8 @@ class _ControlsOverlay extends StatelessWidget {
                       // Fullscreen (desktop)
                       IconButton(
                         icon: const Icon(Icons.fullscreen, color: Colors.white),
-                        onPressed: () {},
+                        onPressed: _toggleFullscreen,
+                        tooltip: 'Fullscreen',
                       ),
                     ],
                   ),
@@ -252,6 +255,18 @@ class _ControlsOverlay extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _toggleFullscreen() async {
+    if (kIsWeb) return;
+    const desktop = {
+      TargetPlatform.windows,
+      TargetPlatform.linux,
+      TargetPlatform.macOS,
+    };
+    if (!desktop.contains(defaultTargetPlatform)) return;
+    final isFullScreen = await windowManager.isFullScreen();
+    await windowManager.setFullScreen(!isFullScreen);
   }
 
   String _fmt(Duration d) => formatPlaybackDuration(d);

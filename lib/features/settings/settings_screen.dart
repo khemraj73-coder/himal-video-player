@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
@@ -195,10 +196,10 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const _Section(title: 'About'),
-          const ListTile(
-            leading: Icon(Icons.info_outline),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
             title: Text('HIMAL Video Player'),
-            subtitle: Text('Version 1.0.0 • Free & Open Source (MIT)'),
+            subtitle: Text('Version ${AppConstants.appVersion} • Free & Open Source (MIT)'),
           ),
           const Padding(
             padding: EdgeInsets.all(16),
@@ -213,7 +214,12 @@ class SettingsScreen extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.code),
             title: const Text('Source code'),
-            onTap: () {},
+            subtitle: const Text('github.com/khemraj73-coder/himal-video-player'),
+            onTap: () => launchUrl(
+              Uri.parse(
+                  'https://github.com/khemraj73-coder/himal-video-player'),
+              mode: LaunchMode.externalApplication,
+            ),
           ),
         ],
       ),
