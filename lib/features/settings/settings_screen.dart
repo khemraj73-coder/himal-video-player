@@ -196,10 +196,10 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const _Section(title: 'About'),
-          ListTile(
-            leading: const Icon(Icons.info_outline),
-            title: const Text('HIMAL Video Player'),
-            subtitle: const Text(
+          const ListTile(
+            leading: Icon(Icons.info_outline),
+            title: Text('HIMAL Video Player'),
+            subtitle: Text(
                 'Version ${AppConstants.appVersion} • Free & Open Source (MIT)'),
           ),
           const Padding(
@@ -215,7 +215,8 @@ class SettingsScreen extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.code),
             title: const Text('Source code'),
-            subtitle: const Text('github.com/khemraj73-coder/himal-video-player'),
+            subtitle:
+                const Text('github.com/khemraj73-coder/himal-video-player'),
             onTap: () => launchUrl(
               Uri.parse(
                   'https://github.com/khemraj73-coder/himal-video-player'),

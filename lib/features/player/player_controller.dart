@@ -213,9 +213,8 @@ class PlayerController extends ChangeNotifier {
     }));
 
     _subscriptions.add(_player.stream.tracks.listen((tracks) {
-      _subtitleTrackObjects = tracks.subtitle
-          .where((t) => !isSyntheticTrackId(t.id))
-          .toList();
+      _subtitleTrackObjects =
+          tracks.subtitle.where((t) => !isSyntheticTrackId(t.id)).toList();
       _audioTrackObjects =
           tracks.audio.where((t) => !isSyntheticTrackId(t.id)).toList();
       notifyListeners();
@@ -468,8 +467,7 @@ class PlayerController extends ChangeNotifier {
       } else if (index == 0) {
         await _player.setSubtitleTrack(SubtitleTrack.auto());
       } else if (index - 1 < _subtitleTrackObjects.length) {
-        await _player
-            .setSubtitleTrack(_subtitleTrackObjects[index - 1]);
+        await _player.setSubtitleTrack(_subtitleTrackObjects[index - 1]);
       } else {
         return;
       }
