@@ -1,10 +1,22 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../constants/app_constants.dart';
+
+bool isVersionNewer(String latest, String current) {
+  final latestParts =
+      latest.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+  final currentParts =
+      current.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+  for (var i = 0; i < 3; i++) {
+    final latestPart = i < latestParts.length ? latestParts[i] : 0;
+    final currentPart = i < currentParts.length ? currentParts[i] : 0;
+    if (latestPart != currentPart) return latestPart > currentPart;
+  }
+  return false;
+}
 
 class UpdateService {
   UpdateService._();
@@ -15,37 +27,29 @@ class UpdateService {
   static const String _currentVersion = AppConstants.appVersion;
 
   Future<UpdateInfo?> checkForUpdate() async {
-    try {
-      final uri = Uri.parse(
-        'https://api.github.com/repos/$_owner/$_repo/releases/latest',
-      );
-      final res = await http.get(uri, headers: {'Accept': 'application/json'});
-      if (res.statusCode != 200) return null;
-      final data = jsonDecode(res.body) as Map<String, dynamic>;
-      final tag = (data['tag_name'] as String?) ?? '';
-      final latest = tag.replaceFirst(RegExp(r'^v'), '');
-      if (_isNewer(latest, _currentVersion)) {
-        return UpdateInfo(
-          version: latest,
-          url: data['html_url'] as String? ?? '',
-          notes: data['body'] as String? ?? '',
-        );
-      }
-    } catch (e) {
-      debugPrint('Update check failed: $e');
+    final uri = Uri.parse(
+      'https://api.github.com/repos/$_owner/$_repo/releases/latest',
+    );
+    final res = await http
+        .get(uri, headers: {'Accept': 'application/json'})
+        .timeout(AppConstants.networkTimeout);
+    if (res.statusCode != 200) {
+      throw Exception('Update check failed with HTTP ${res.statusCode}.');
     }
-    return null;
-  }
 
-  bool _isNewer(String latest, String current) {
-    final l = latest.split('.').map((e) => int.tryParse(e) ?? 0).toList();
-    final c = current.split('.').map((e) => int.tryParse(e) ?? 0).toList();
-    for (var i = 0; i < 3; i++) {
-      final li = i < l.length ? l[i] : 0;
-      final ci = i < c.length ? c[i] : 0;
-      if (li != ci) return li > ci;
+    final data = jsonDecode(res.body) as Map<String, dynamic>;
+    final tag = data['tag_name'] as String?;
+    if (tag == null || tag.isEmpty) {
+      throw const FormatException('The latest release has no version tag.');
     }
-    return false;
+    final latest = tag.replaceFirst(RegExp(r'^v'), '');
+    if (!isVersionNewer(latest, _currentVersion)) return null;
+
+    return UpdateInfo(
+      version: latest,
+      url: data['html_url'] as String? ?? '',
+      notes: data['body'] as String? ?? '',
+    );
   }
 
   Future<void> openReleasePage(String url) async {

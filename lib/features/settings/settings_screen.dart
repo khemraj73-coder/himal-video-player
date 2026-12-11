@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/services/update_service.dart';
 import 'settings_controller.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -202,6 +203,12 @@ class SettingsScreen extends StatelessWidget {
             subtitle: Text(
                 'Version ${AppConstants.appVersion} • Free & Open Source (MIT)'),
           ),
+          ListTile(
+            leading: const Icon(Icons.system_update),
+            title: const Text('Check for updates'),
+            subtitle: const Text('Uses the latest GitHub release'),
+            onTap: () => _checkForUpdates(context),
+          ),
           const Padding(
             padding: EdgeInsets.all(16),
             child: Center(
@@ -223,6 +230,51 @@ class SettingsScreen extends StatelessWidget {
               mode: LaunchMode.externalApplication,
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _checkForUpdates(BuildContext context) async {
+    UpdateInfo? update;
+    Object? error;
+    try {
+      update = await UpdateService.instance.checkForUpdate();
+    } catch (e) {
+      error = e;
+    }
+    if (!context.mounted) return;
+    final availableUpdate = update;
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text(
+          error != null
+              ? 'Could not check for updates'
+              : availableUpdate == null
+                  ? 'You are up to date'
+                  : 'Update available',
+        ),
+        content: Text(
+          error != null
+              ? error.toString()
+              : availableUpdate == null
+                  ? 'HIMAL ${AppConstants.appVersion} is the latest release.'
+                  : 'Version ${availableUpdate.version} is available.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+          if (availableUpdate != null && error == null)
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(context);
+                UpdateService.instance.openReleasePage(availableUpdate.url);
+              },
+              child: const Text('View release'),
+            ),
         ],
       ),
     );
@@ -265,7 +317,7 @@ class _ColorDot extends StatelessWidget {
           shape: BoxShape.circle,
           border: selected ? Border.all(color: Colors.white, width: 3) : null,
           boxShadow: selected
-              ? [BoxShadow(color: color.withOpacity(0.6), blurRadius: 6)]
+              ? [BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 6)]
               : null,
         ),
       ),

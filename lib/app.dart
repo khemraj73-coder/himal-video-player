@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'core/theme/app_theme.dart';
@@ -20,6 +20,8 @@ class HimalApp extends StatelessWidget {
             final controller = player ?? PlayerController();
             controller.setAutoPlayNext(settings.autoPlayNext);
             controller.setResumePlayback(settings.resumePlayback);
+            controller.setDefaultSpeed(settings.defaultSpeed);
+            controller.setVolumeBoost(settings.volumeBoost);
             return controller;
           },
         ),

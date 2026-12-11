@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppConstants {
   AppConstants._();
 
   static const String appName = 'HIMAL Video Player';
   static const String appTagline = 'Every format. Every device. Free forever.';
-  static const String appVersion = '1.0.2';
+  static const String appVersion = '1.1.0';
 
   // Window / layout
   static const double minWindowWidth = 640;

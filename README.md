@@ -49,6 +49,9 @@ SRT, ASS/SSA, VTT, SUB, IDX, PGS (Blu-ray), DVD (VOBSUB), TTML, and embedded tex
 - 🪟 Picture-in-Picture (PiP) on supported platforms
 - 📺 Cast to TV (Chromecast / DLNA) — roadmap
 - 🎨 Light/Dark themes + accent color picker
+- 🔎 Search recent and favorite media
+- 💾 Persistent favorites, recent files, and resume positions
+- 📝 Load external subtitle files
 - ⌨️ Keyboard shortcuts & media keys
 - 🌍 Multi-language UI (i18n)
 - ♿ Accessibility (screen reader friendly)
@@ -57,7 +60,7 @@ SRT, ASS/SSA, VTT, SUB, IDX, PGS (Blu-ray), DVD (VOBSUB), TTML, and embedded tex
 ## Getting started
 
 ### Prerequisites
-- [Flutter](https://flutter.dev/) 3.19+
+- [Flutter](https://flutter.dev/) 3.50+
 - For desktop: platform toolchains (Visual Studio / Xcode / GTK dev libs)
 - FFmpeg/libmpv libs are bundled via `media_kit_libs_video` (no manual install needed)
 

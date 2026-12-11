@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/constants/app_colors.dart';
@@ -17,33 +18,63 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
+  bool _searching = false;
+  String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final pc = context.watch<PlayerController>();
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
-                shape: BoxShape.circle,
+        title: _searching
+            ? TextField(
+                controller: _searchController,
+                autofocus: true,
+                decoration: const InputDecoration(
+                  hintText: 'Search media',
+                  border: InputBorder.none,
+                ),
+                onChanged: (value) => setState(() => _searchQuery = value),
+              )
+            : Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.play_arrow,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Text('HIMAL'),
+                ],
               ),
-              child:
-                  const Icon(Icons.play_arrow, color: Colors.white, size: 20),
-            ),
-            const SizedBox(width: 10),
-            const Text('HIMAL'),
-          ],
-        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.search),
-            tooltip: 'Search',
-            onPressed: () {},
+            icon: Icon(_searching ? Icons.close : Icons.search),
+            tooltip: _searching ? 'Close search' : 'Search',
+            onPressed: () {
+              setState(() {
+                _searching = !_searching;
+                if (!_searching) {
+                  _searchQuery = '';
+                  _searchController.clear();
+                }
+              });
+            },
           ),
           IconButton(
             icon: const Icon(Icons.settings),
@@ -58,9 +89,9 @@ class _HomeScreenState extends State<HomeScreen> {
       body: IndexedStack(
         index: _tab,
         children: [
-          _LibraryTab(controller: pc),
-          _RecentTab(controller: pc),
-          _FavoritesTab(controller: pc),
+          _LibraryTab(controller: pc, query: _searchQuery),
+          _RecentTab(controller: pc, query: _searchQuery),
+          _FavoritesTab(controller: pc, query: _searchQuery),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -86,11 +117,36 @@ class _HomeScreenState extends State<HomeScreen> {
       type: FileType.custom,
       allowedExtensions: AppConstants.mediaExtensions.toList(),
       allowMultiple: true,
+      withData: kIsWeb,
     );
     if (result == null || result.files.isEmpty) return;
-    final paths = result.files.map((f) => f.path!).whereType<String>().toList();
-    if (paths.isEmpty) return;
-    await pc.openFiles(paths);
+    final items = result.files.map((file) {
+      final path = file.path;
+      if (path != null) {
+        return MediaItem(
+          path: path,
+          title: file.name,
+        );
+      }
+      final bytes = file.bytes;
+      if (kIsWeb && bytes != null) {
+        return MediaItem(
+          path: file.name,
+          title: file.name,
+          bytes: bytes,
+        );
+      }
+      return null;
+    }).whereType<MediaItem>().toList();
+    if (items.isEmpty) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not access the selected media.')),
+        );
+      }
+      return;
+    }
+    await pc.openItems(items);
     if (!context.mounted) return;
     Navigator.push(
       context,
@@ -101,10 +157,26 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class _LibraryTab extends StatelessWidget {
   final PlayerController controller;
-  const _LibraryTab({required this.controller});
+  final String query;
+  const _LibraryTab({required this.controller, required this.query});
 
   @override
   Widget build(BuildContext context) {
+    final items = controller.recent.where((item) {
+      if (query.isEmpty) return true;
+      final needle = query.toLowerCase();
+      return item.displayName.toLowerCase().contains(needle) ||
+          item.extension.toLowerCase().contains(needle);
+    }).toList();
+    if (items.isNotEmpty) {
+      return ListView.builder(
+        itemCount: items.length,
+        itemBuilder: (context, i) => _MediaTile(
+          item: items[i],
+          controller: controller,
+        ),
+      );
+    }
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -154,13 +226,21 @@ class _FormatChip extends StatelessWidget {
 
 class _RecentTab extends StatelessWidget {
   final PlayerController controller;
-  const _RecentTab({required this.controller});
+  final String query;
+  const _RecentTab({required this.controller, required this.query});
 
   @override
   Widget build(BuildContext context) {
-    final items = controller.recent;
+    final items = controller.recent.where((item) {
+      if (query.isEmpty) return true;
+      final needle = query.toLowerCase();
+      return item.displayName.toLowerCase().contains(needle) ||
+          item.extension.toLowerCase().contains(needle);
+    }).toList();
     if (items.isEmpty) {
-      return const Center(child: Text('No recent files'));
+      return Center(
+        child: Text(query.isEmpty ? 'No recent files' : 'No matching media'),
+      );
     }
     return ListView.builder(
       itemCount: items.length,
@@ -195,13 +275,22 @@ class _RecentTab extends StatelessWidget {
 
 class _FavoritesTab extends StatelessWidget {
   final PlayerController controller;
-  const _FavoritesTab({required this.controller});
+  final String query;
+  const _FavoritesTab({required this.controller, required this.query});
 
   @override
   Widget build(BuildContext context) {
-    final items = controller.favorites;
+    final items = controller.favorites.where((item) {
+      if (query.isEmpty) return true;
+      final needle = query.toLowerCase();
+      return item.displayName.toLowerCase().contains(needle) ||
+          item.extension.toLowerCase().contains(needle);
+    }).toList();
     if (items.isEmpty) {
-      return const Center(child: Text('No favorites yet'));
+      return Center(
+        child:
+            Text(query.isEmpty ? 'No favorites yet' : 'No matching favorites'),
+      );
     }
     return ListView.builder(
       itemCount: items.length,
@@ -219,6 +308,39 @@ class _FavoritesTab extends StatelessWidget {
               MaterialPageRoute(builder: (_) => const PlayerScreen()),
             );
           },
+        );
+      },
+    );
+  }
+}
+
+class _MediaTile extends StatelessWidget {
+  final MediaItem item;
+  final PlayerController controller;
+
+  const _MediaTile({required this.item, required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(item.isAudio ? Icons.audiotrack : Icons.movie),
+      title: Text(item.displayName),
+      subtitle: Text(item.extension.toUpperCase()),
+      trailing: IconButton(
+        icon: Icon(
+          controller.isFavorite(item.path)
+              ? Icons.favorite
+              : Icons.favorite_border,
+          color: controller.isFavorite(item.path) ? Colors.red : null,
+        ),
+        onPressed: () => controller.toggleFavorite(item),
+      ),
+      onTap: () async {
+        await controller.open(item);
+        if (!context.mounted) return;
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const PlayerScreen()),
         );
       },
     );
