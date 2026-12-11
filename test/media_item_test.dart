@@ -8,7 +8,7 @@ void main() {
     const item = MediaItem(
       path: '/media/part|one.mkv',
       title: 'Part|One',
-      duration: const Duration(minutes: 12),
+      duration: Duration(minutes: 12),
       thumbnailPath: '/media/thumb|one.png',
     );
 

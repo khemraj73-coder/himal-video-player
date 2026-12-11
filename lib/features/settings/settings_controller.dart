@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/app_constants.dart';
@@ -88,7 +88,7 @@ class SettingsController extends ChangeNotifier {
   Future<void> _save() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('themeMode', _themeMode.index);
-    await prefs.setInt('accentColor', _accentColor.value);
+    await prefs.setInt('accentColor', _accentColor.toARGB32());
     await prefs.setString('language', _language);
     await prefs.setBool('hardwareDecoding', _hardwareDecoding);
     await prefs.setBool('autoPlayNext', _autoPlayNext);

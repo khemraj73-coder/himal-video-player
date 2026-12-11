@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -317,7 +317,7 @@ class _ColorDot extends StatelessWidget {
           shape: BoxShape.circle,
           border: selected ? Border.all(color: Colors.white, width: 3) : null,
           boxShadow: selected
-              ? [BoxShadow(color: color.withOpacity(0.6), blurRadius: 6)]
+              ? [BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 6)]
               : null,
         ),
       ),
