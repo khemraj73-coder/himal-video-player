@@ -7,6 +7,12 @@ class AppConstants {
   static const String appTagline = 'Every format. Every device. Free forever.';
   static const String appVersion = '1.2.0';
 
+  // Developer branding (shown in Settings > About)
+  static const String developerName = 'Khemraj Bhattarai';
+  static const String developerEmail = 'khemraj73@gmail.com';
+  static const String repositoryUrl =
+      'https://github.com/khemraj73-coder/himal-video-player';
+
   // Window / layout
   static const double minWindowWidth = 640;
   static const double minWindowHeight = 360;

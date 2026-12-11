@@ -209,19 +209,34 @@ class SettingsScreen extends StatelessWidget {
               'Version ${AppConstants.appVersion} • Free & Open Source (MIT)',
             ),
           ),
+          const ListTile(
+            leading: Icon(Icons.person_outline),
+            title: Text(AppConstants.developerName),
+            subtitle: Text('Developer'),
+          ),
+          if (AppConstants.developerEmail.isNotEmpty)
+            ListTile(
+              leading: const Icon(Icons.email_outlined),
+              title: const Text('Contact'),
+              subtitle: Text(AppConstants.developerEmail),
+              onTap: () => launchUrl(
+                Uri.parse('mailto:${AppConstants.developerEmail}'),
+                mode: LaunchMode.externalApplication,
+              ),
+            ),
           ListTile(
             leading: const Icon(Icons.system_update),
             title: const Text('Check for updates'),
             subtitle: const Text('Uses the latest GitHub release'),
             onTap: () => _checkForUpdates(context),
           ),
-          const Padding(
-            padding: EdgeInsets.all(16),
+          Padding(
+            padding: const EdgeInsets.all(16),
             child: Center(
               child: Text(
-                'Made with ❤️ by Nepali for everyone\nनेपालीले सबैका लागि बनाएको',
+                'Made with ❤️ by ${AppConstants.developerName}\nनेपालीले सबैका लागि बनाएको',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontStyle: FontStyle.italic),
+                style: const TextStyle(fontStyle: FontStyle.italic),
               ),
             ),
           ),
@@ -232,9 +247,7 @@ class SettingsScreen extends StatelessWidget {
               'github.com/khemraj73-coder/himal-video-player',
             ),
             onTap: () => launchUrl(
-              Uri.parse(
-                'https://github.com/khemraj73-coder/himal-video-player',
-              ),
+              Uri.parse(AppConstants.repositoryUrl),
               mode: LaunchMode.externalApplication,
             ),
           ),
