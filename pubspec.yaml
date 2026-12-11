@@ -23,7 +23,7 @@ dependencies:
   provider: ^6.1.2
 
   # File / storage
-  file_picker: ^8.0.0+1
+  file_picker: ^10.3.10
   path_provider: ^2.1.3
   shared_preferences: ^2.2.3
   path: ^1.9.0
