@@ -1,11 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/playback_utils.dart';
@@ -52,6 +51,10 @@ class PlayerController extends ChangeNotifier {
     );
     _videoController = VideoController(_player);
     _bindEvents();
+    _positionTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      _savePosition();
+    });
+    _loadPersistedLibrary();
   }
 
   late final Player _player;
@@ -101,11 +104,24 @@ class PlayerController extends ChangeNotifier {
   bool _resumePlayback = true;
   bool get resumePlayback => _resumePlayback;
 
+  double _defaultSpeed = AppConstants.defaultPlaybackSpeed;
+  double _volumeBoost = 1.0;
+
   /// Wired from SettingsController in app.dart.
   void setAutoPlayNext(bool value) => _autoPlayNext = value;
 
   /// Wired from SettingsController in app.dart.
   void setResumePlayback(bool value) => _resumePlayback = value;
+  void setDefaultSpeed(double value) {
+    _defaultSpeed = value;
+    if (_status != PlayerStatus.loading) {
+      _player.setRate(value);
+    }
+  }
+
+  void setVolumeBoost(double percent) {
+    _volumeBoost = (percent / 100).clamp(1.0, 2.0).toDouble();
+  }
 
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
@@ -160,6 +176,70 @@ class PlayerController extends ChangeNotifier {
 
   // Position persistence
   final Map<String, Duration> _positions = {};
+
+  Future<void> _loadPersistedLibrary() async {
+    final prefs = await SharedPreferences.getInstance();
+    final recentJson = prefs.getStringList('himal_recent') ?? [];
+    final favoriteJson = prefs.getStringList('himal_favorites') ?? [];
+    final positionJson = prefs.getStringList('himal_positions') ?? [];
+
+    _recent
+      ..clear()
+      ..addAll(recentJson.map(_mediaItemFromJson).whereType<MediaItem>().take(
+            AppConstants.maxRecentFiles,
+          ));
+    _favorites
+      ..clear()
+      ..addAll(favoriteJson
+          .map(_mediaItemFromJson)
+          .whereType<MediaItem>()
+          .take(AppConstants.maxFavorites));
+
+    for (final entry in positionJson) {
+      final parts = entry.split('|');
+      if (parts.length == 2) {
+        final milliseconds = int.tryParse(parts[1]);
+        if (milliseconds != null) {
+          _positions[parts[0]] = Duration(milliseconds: milliseconds);
+        }
+      }
+    }
+    notifyListeners();
+  }
+
+  Future<void> _savePersistedLibrary() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+      'himal_recent',
+      _recent.map(_mediaItemToJson).toList(),
+    );
+    await prefs.setStringList(
+      'himal_favorites',
+      _favorites.map(_mediaItemToJson).toList(),
+    );
+    await prefs.setStringList(
+      'himal_positions',
+      _positions.entries
+          .map((entry) => '${entry.key}|${entry.value.inMilliseconds}')
+          .toList(),
+    );
+  }
+
+  static String _mediaItemToJson(MediaItem item) =>
+      '${item.path}|${item.title}|${item.duration?.inMilliseconds ?? ''}|${item.thumbnailPath ?? ''}';
+
+  static MediaItem? _mediaItemFromJson(String entry) {
+    final parts = entry.split('|');
+    if (parts.isEmpty || parts.first.isEmpty) return null;
+    final milliseconds = parts.length > 2 ? int.tryParse(parts[2]) : null;
+    return MediaItem(
+      path: parts.first,
+      title: parts.length > 1 ? parts[1] : '',
+      duration: milliseconds != null ? Duration(milliseconds: milliseconds) : null,
+      thumbnailPath:
+          parts.length > 3 && parts[3].isNotEmpty ? parts[3] : null,
+    );
+  }
 
   void _bindEvents() {
     _subscriptions.add(_player.stream.playing.listen((playing) {
@@ -250,6 +330,8 @@ class PlayerController extends ChangeNotifier {
     final saved = _resumePlayback ? _positions[item.path] : null;
     try {
       await _player.open(Media(item.path), play: true);
+      await _player.setRate(_defaultSpeed);
+      await _player.setVolume(_volume * 100 * _volumeBoost);
       if (saved != null && saved > Duration.zero) {
         await Future.delayed(const Duration(milliseconds: 300));
         await _player.seek(saved);
@@ -308,9 +390,9 @@ class PlayerController extends ChangeNotifier {
       seekRelative(-AppConstants.longSeekStep);
 
   Future<void> setVolume(double v) async {
-    v = v.clamp(0.0, 1.0);
+    v = v.clamp(0.0, 1.0).toDouble();
     _volume = v;
-    await _player.setVolume(v * 100);
+    await _player.setVolume(v * 100 * _volumeBoost);
     notifyListeners();
   }
 
@@ -318,7 +400,9 @@ class PlayerController extends ChangeNotifier {
   Future<void> volumeDown() async => setVolume(_volume - 0.05);
   Future<void> toggleMute() async {
     _muted = !_muted;
-    await _player.setVolume(_muted ? 0 : _volume * 100);
+    await _player.setVolume(
+      _muted ? 0 : _volume * 100 * _volumeBoost,
+    );
     notifyListeners();
   }
 
@@ -434,6 +518,7 @@ class PlayerController extends ChangeNotifier {
     if (_recent.length > AppConstants.maxRecentFiles) {
       _recent.removeLast();
     }
+    _savePersistedLibrary();
   }
 
   void toggleFavorite(MediaItem item) {
@@ -445,6 +530,7 @@ class PlayerController extends ChangeNotifier {
         _favorites.add(item);
       }
     }
+    _savePersistedLibrary();
     notifyListeners();
   }
 
@@ -457,6 +543,7 @@ class PlayerController extends ChangeNotifier {
     } else if (_position > Duration.zero) {
       _positions[_current!.path] = _position;
     }
+    _savePersistedLibrary();
   }
 
   /// [index]: -1 = off, 0 = auto, >0 = subtitle track `index - 1`.
@@ -496,16 +583,6 @@ class PlayerController extends ChangeNotifier {
       await _player.setSubtitleTrack(SubtitleTrack.uri(path));
     } catch (_) {}
     notifyListeners();
-  }
-
-  Future<void> screenshot() async {
-    try {
-      final dir = await getApplicationDocumentsDirectory();
-      final shots = Directory(p.join(dir.path, 'HIMAL', 'Screenshots'));
-      await shots.create(recursive: true);
-      // media_kit screenshot support varies; best-effort via command
-      // await _player.command(['screenshot-to-file', file.path, 'video']);
-    } catch (_) {}
   }
 
   @override

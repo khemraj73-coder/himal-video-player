@@ -49,6 +49,9 @@ SRT, ASS/SSA, VTT, SUB, IDX, PGS (Blu-ray), DVD (VOBSUB), TTML, and embedded tex
 - 🪟 Picture-in-Picture (PiP) on supported platforms
 - 📺 Cast to TV (Chromecast / DLNA) — roadmap
 - 🎨 Light/Dark themes + accent color picker
+- 🔎 Search recent and favorite media
+- 💾 Persistent favorites, recent files, and resume positions
+- 📝 Load external subtitle files
 - ⌨️ Keyboard shortcuts & media keys
 - 🌍 Multi-language UI (i18n)
 - ♿ Accessibility (screen reader friendly)

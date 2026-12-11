@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:provider/provider.dart';
 import 'package:window_manager/window_manager.dart';
@@ -29,6 +30,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
   @override
   Widget build(BuildContext context) {
     final pc = context.watch<PlayerController>();
+    final video = Video(
+      key: _videoKey,
+      controller: pc.videoController,
+      controls: NoVideoControls,
+      fit: _fitFor(pc.aspectRatio),
+      filterQuality: FilterQuality.medium,
+    );
     return Scaffold(
       backgroundColor: Colors.black,
       body: GestureDetector(
@@ -44,13 +52,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
         child: Stack(
           children: [
             Center(
-              child: Video(
-                key: _videoKey,
-                controller: pc.videoController,
-                controls: NoVideoControls,
-                fit: _fitFor(pc.aspectRatio),
-                filterQuality: FilterQuality.medium,
-              ),
+              child: pc.aspectRatio == null || pc.aspectRatio == -1
+                  ? video
+                  : AspectRatio(
+                      aspectRatio: pc.aspectRatio!,
+                      child: video,
+                    ),
             ),
             if (pc.status == PlayerStatus.loading ||
                 pc.status == PlayerStatus.buffering)
@@ -113,12 +120,6 @@ class _ControlsOverlay extends StatelessWidget {
                     style: const TextStyle(color: Colors.white, fontSize: 16),
                     overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.picture_in_picture_alt,
-                      color: Colors.white),
-                  onPressed: () {},
-                  tooltip: 'Picture in Picture',
                 ),
                 IconButton(
                   icon: const Icon(Icons.more_vert, color: Colors.white),
@@ -294,14 +295,6 @@ class _ControlsOverlay extends StatelessWidget {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.screenshot),
-              title: const Text('Screenshot'),
-              onTap: () {
-                Navigator.pop(context);
-                pc.screenshot();
-              },
-            ),
-            ListTile(
               leading: const Icon(Icons.favorite_border),
               title: Text(
                 pc.current != null && pc.isFavorite(pc.current!.path)
@@ -368,13 +361,28 @@ class _ControlsOverlay extends StatelessWidget {
               title: const Text('Load subtitle file...'),
               onTap: () {
                 Navigator.pop(context);
-                // file picking handled elsewhere
+                _pickSubtitleFile(context, pc);
               },
             ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _pickSubtitleFile(
+    BuildContext context,
+    PlayerController pc,
+  ) async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: AppConstants.subtitleExtensions.toList(),
+    );
+    final path =
+        result?.files.isNotEmpty == true ? result!.files.first.path : null;
+    if (path != null) {
+      await pc.addSubtitleFile(path);
+    }
   }
 
   void _showAudioMenu(BuildContext context, PlayerController pc) {

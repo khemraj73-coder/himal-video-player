@@ -59,7 +59,10 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
-    _themeMode = ThemeMode.values[prefs.getInt('themeMode') ?? 0];
+    final themeIndex = prefs.getInt('themeMode') ?? ThemeMode.system.index;
+    _themeMode = themeIndex >= 0 && themeIndex < ThemeMode.values.length
+        ? ThemeMode.values[themeIndex]
+        : ThemeMode.system;
     final accent = prefs.getInt('accentColor');
     if (accent != null) _accentColor = Color(accent);
     _language = prefs.getString('language') ?? 'en';
@@ -72,9 +75,10 @@ class SettingsController extends ChangeNotifier {
     _subtitleSize = prefs.getDouble('subtitleSize') ?? 16;
     _subtitleColor = prefs.getString('subtitleColor') ?? 'white';
     _equalizerEnabled = prefs.getBool('equalizerEnabled') ?? false;
-    _equalizerBands =
-        prefs.getStringList('equalizerBands')?.map(double.parse).toList() ??
-            List.filled(10, 0.0);
+    final storedBands = prefs.getStringList('equalizerBands');
+    _equalizerBands = storedBands == null || storedBands.length != 10
+        ? List.filled(10, 0.0)
+        : storedBands.map((e) => double.tryParse(e) ?? 0.0).toList();
     _keepScreenOn = prefs.getBool('keepScreenOn') ?? true;
     _backgroundPlay = prefs.getBool('backgroundPlay') ?? false;
     _volumeBoost = prefs.getDouble('volumeBoost') ?? 100;

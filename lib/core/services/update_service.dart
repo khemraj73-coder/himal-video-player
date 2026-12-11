@@ -6,6 +6,19 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../constants/app_constants.dart';
 
+bool isVersionNewer(String latest, String current) {
+  final latestParts =
+      latest.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+  final currentParts =
+      current.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+  for (var i = 0; i < 3; i++) {
+    final latestPart = i < latestParts.length ? latestParts[i] : 0;
+    final currentPart = i < currentParts.length ? currentParts[i] : 0;
+    if (latestPart != currentPart) return latestPart > currentPart;
+  }
+  return false;
+}
+
 class UpdateService {
   UpdateService._();
   static final UpdateService instance = UpdateService._();
@@ -24,7 +37,7 @@ class UpdateService {
       final data = jsonDecode(res.body) as Map<String, dynamic>;
       final tag = (data['tag_name'] as String?) ?? '';
       final latest = tag.replaceFirst(RegExp(r'^v'), '');
-      if (_isNewer(latest, _currentVersion)) {
+      if (isVersionNewer(latest, _currentVersion)) {
         return UpdateInfo(
           version: latest,
           url: data['html_url'] as String? ?? '',
@@ -35,17 +48,6 @@ class UpdateService {
       debugPrint('Update check failed: $e');
     }
     return null;
-  }
-
-  bool _isNewer(String latest, String current) {
-    final l = latest.split('.').map((e) => int.tryParse(e) ?? 0).toList();
-    final c = current.split('.').map((e) => int.tryParse(e) ?? 0).toList();
-    for (var i = 0; i < 3; i++) {
-      final li = i < l.length ? l[i] : 0;
-      final ci = i < c.length ? c[i] : 0;
-      if (li != ci) return li > ci;
-    }
-    return false;
   }
 
   Future<void> openReleasePage(String url) async {

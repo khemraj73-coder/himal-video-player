@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/services/update_service.dart';
 import 'settings_controller.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -202,6 +203,12 @@ class SettingsScreen extends StatelessWidget {
             subtitle: Text(
                 'Version ${AppConstants.appVersion} • Free & Open Source (MIT)'),
           ),
+          ListTile(
+            leading: const Icon(Icons.system_update),
+            title: const Text('Check for updates'),
+            subtitle: const Text('Uses the latest GitHub release'),
+            onTap: () => _checkForUpdates(context),
+          ),
           const Padding(
             padding: EdgeInsets.all(16),
             child: Center(
@@ -223,6 +230,36 @@ class SettingsScreen extends StatelessWidget {
               mode: LaunchMode.externalApplication,
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _checkForUpdates(BuildContext context) async {
+    final update = await UpdateService.instance.checkForUpdate();
+    if (!context.mounted) return;
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text(update == null ? 'You are up to date' : 'Update available'),
+        content: Text(
+          update == null
+              ? 'HIMAL ${AppConstants.appVersion} is the latest release.'
+              : 'Version ${update.version} is available.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+          if (update != null)
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(context);
+                UpdateService.instance.openReleasePage(update.url);
+              },
+              child: const Text('View release'),
+            ),
         ],
       ),
     );

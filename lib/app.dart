@@ -20,6 +20,8 @@ class HimalApp extends StatelessWidget {
             final controller = player ?? PlayerController();
             controller.setAutoPlayNext(settings.autoPlayNext);
             controller.setResumePlayback(settings.resumePlayback);
+            controller.setDefaultSpeed(settings.defaultSpeed);
+            controller.setVolumeBoost(settings.volumeBoost);
             return controller;
           },
         ),

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:himal_video_player/core/utils/playback_utils.dart';
+import 'package:himal_video_player/core/services/update_service.dart';
 
 void main() {
   group('formatPlaybackDuration', () {
@@ -113,6 +114,16 @@ void main() {
       expect(isSyntheticTrackId('no'), isTrue);
       expect(isSyntheticTrackId('1'), isFalse);
       expect(isSyntheticTrackId('2'), isFalse);
+    });
+  });
+
+  group('isVersionNewer', () {
+    test('compares semantic version parts', () {
+      expect(isVersionNewer('1.1.0', '1.0.2'), isTrue);
+      expect(isVersionNewer('2.0.0', '1.99.99'), isTrue);
+      expect(isVersionNewer('1.0.10', '1.0.9'), isTrue);
+      expect(isVersionNewer('1.1.0', '1.1.0'), isFalse);
+      expect(isVersionNewer('1.0.9', '1.1.0'), isFalse);
     });
   });
 }
