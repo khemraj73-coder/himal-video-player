@@ -12,16 +12,16 @@
 
 ## Download
 
-Grab the latest build from **[Releases](https://github.com/khemraj73-coder/himal-video-player/releases/latest)**:
+Grab the latest build from **[Releases](https://github.com/khemraj73-coder/himal-video-player/releases/latest)** — every download is a ready-to-run app, no archive to unpack:
 
-| Platform | File |
-| --- | --- |
-| Windows (x64) | `himal-windows.zip` |
-| Linux (x64) | `himal-linux.tar.gz` |
-| macOS | `himal-macos.zip` |
-| Android | `app-release.apk` |
-| iOS | `himal-ios.zip` (unsigned — sideload / self-sign) |
-| Web | `himal-web.zip` · [try it online](https://khemraj73-coder.github.io/himal-video-player/) |
+| Platform | File | How to run |
+| --- | --- | --- |
+| Windows (x64) | `himal-windows-installer.exe` | Double-click to install, then launch from Start menu |
+| Linux (x64) | `himal-linux.AppImage` | `chmod +x himal-linux.AppImage`, then run it — no install needed |
+| macOS | `himal-macos.dmg` | Open the disk image and drag **HIMAL** into Applications |
+| Android | `himal-android.apk` | Tap to install (allow installs from browser/files) |
+| iOS | `himal-ios.ipa` | Unsigned — sideload with AltStore/Sideloadly or self-sign |
+| Web | [Open the hosted app](https://khemraj73-coder.github.io/himal-video-player/) | Runs in your browser tab — nothing to download |
 
 > Release builds are **unsigned** (no code-signing certificates). Windows SmartScreen and macOS
 > Gatekeeper may warn on first launch. The web build runs in a browser tab, so it is limited to the

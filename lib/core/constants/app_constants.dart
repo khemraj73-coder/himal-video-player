@@ -5,7 +5,7 @@ class AppConstants {
 
   static const String appName = 'HIMAL Video Player';
   static const String appTagline = 'Every format. Every device. Free forever.';
-  static const String appVersion = '1.1.1';
+  static const String appVersion = '1.2.0';
 
   // Window / layout
   static const double minWindowWidth = 640;
