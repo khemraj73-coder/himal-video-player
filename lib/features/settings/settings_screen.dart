@@ -244,33 +244,34 @@ class SettingsScreen extends StatelessWidget {
       error = e;
     }
     if (!context.mounted) return;
+    final availableUpdate = update;
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
         title: Text(
           error != null
               ? 'Could not check for updates'
-              : update == null
+              : availableUpdate == null
                   ? 'You are up to date'
                   : 'Update available',
         ),
         content: Text(
           error != null
               ? error.toString()
-              : update == null
+              : availableUpdate == null
                   ? 'HIMAL ${AppConstants.appVersion} is the latest release.'
-                  : 'Version ${update.version} is available.',
+                  : 'Version ${availableUpdate.version} is available.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Close'),
           ),
-          if (update != null && error == null)
+          if (availableUpdate != null && error == null)
             FilledButton(
               onPressed: () {
                 Navigator.pop(context);
-                UpdateService.instance.openReleasePage(update.url);
+                UpdateService.instance.openReleasePage(availableUpdate.url);
               },
               child: const Text('View release'),
             ),

@@ -5,7 +5,7 @@ import 'package:himal_video_player/features/player/player_controller.dart';
 
 void main() {
   test('MediaItem JSON round-trips paths and titles containing delimiters', () {
-    final item = MediaItem(
+    const item = MediaItem(
       path: '/media/part|one.mkv',
       title: 'Part|One',
       duration: const Duration(minutes: 12),
