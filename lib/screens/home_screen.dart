@@ -1,4 +1,5 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -116,11 +117,36 @@ class _HomeScreenState extends State<HomeScreen> {
       type: FileType.custom,
       allowedExtensions: AppConstants.mediaExtensions.toList(),
       allowMultiple: true,
+      withData: kIsWeb,
     );
     if (result == null || result.files.isEmpty) return;
-    final paths = result.files.map((f) => f.path!).whereType<String>().toList();
-    if (paths.isEmpty) return;
-    await pc.openFiles(paths);
+    final items = result.files.map((file) {
+      final path = file.path;
+      if (path != null) {
+        return MediaItem(
+          path: path,
+          title: file.name,
+        );
+      }
+      final bytes = file.bytes;
+      if (kIsWeb && bytes != null) {
+        return MediaItem(
+          path: file.name,
+          title: file.name,
+          bytes: bytes,
+        );
+      }
+      return null;
+    }).whereType<MediaItem>().toList();
+    if (items.isEmpty) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not access the selected media.')),
+        );
+      }
+      return;
+    }
+    await pc.openItems(items);
     if (!context.mounted) return;
     Navigator.push(
       context,

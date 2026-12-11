@@ -236,23 +236,37 @@ class SettingsScreen extends StatelessWidget {
   }
 
   Future<void> _checkForUpdates(BuildContext context) async {
-    final update = await UpdateService.instance.checkForUpdate();
+    UpdateInfo? update;
+    Object? error;
+    try {
+      update = await UpdateService.instance.checkForUpdate();
+    } catch (e) {
+      error = e;
+    }
     if (!context.mounted) return;
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text(update == null ? 'You are up to date' : 'Update available'),
+        title: Text(
+          error != null
+              ? 'Could not check for updates'
+              : update == null
+                  ? 'You are up to date'
+                  : 'Update available',
+        ),
         content: Text(
-          update == null
-              ? 'HIMAL ${AppConstants.appVersion} is the latest release.'
-              : 'Version ${update.version} is available.',
+          error != null
+              ? error.toString()
+              : update == null
+                  ? 'HIMAL ${AppConstants.appVersion} is the latest release.'
+                  : 'Version ${update.version} is available.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Close'),
           ),
-          if (update != null)
+          if (update != null && error == null)
             FilledButton(
               onPressed: () {
                 Navigator.pop(context);
