@@ -60,7 +60,7 @@ SRT, ASS/SSA, VTT, SUB, IDX, PGS (Blu-ray), DVD (VOBSUB), TTML, and embedded tex
 ## Getting started
 
 ### Prerequisites
-- [Flutter](https://flutter.dev/) 3.19+
+- [Flutter](https://flutter.dev/) 3.35+
 - For desktop: platform toolchains (Visual Studio / Xcode / GTK dev libs)
 - FFmpeg/libmpv libs are bundled via `media_kit_libs_video` (no manual install needed)
 
