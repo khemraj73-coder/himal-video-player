@@ -7,8 +7,26 @@
 > **Made with ❤️ by Nepali for everyone — नेपालीले सबैका लागि बनाएको**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20iOS%20%7C%20Android-blue)]()
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20iOS%20%7C%20Android%20%7C%20Web-blue)]()
 [![Flutter](https://img.shields.io/badge/built%20with-Flutter-02569B)]()
+
+## Download
+
+Grab the latest build from **[Releases](https://github.com/khemraj73-coder/himal-video-player/releases/latest)**:
+
+| Platform | File |
+| --- | --- |
+| Windows (x64) | `himal-windows.zip` |
+| Linux (x64) | `himal-linux.tar.gz` |
+| macOS | `himal-macos.zip` |
+| Android | `app-release.apk` |
+| iOS | `himal-ios.zip` (unsigned — sideload / self-sign) |
+| Web | `himal-web.zip` · [try it online](https://khemraj73-coder.github.io/himal-video-player/) |
+
+> Release builds are **unsigned** (no code-signing certificates). Windows SmartScreen and macOS
+> Gatekeeper may warn on first launch. The web build runs in a browser tab, so it is limited to the
+> codecs the browser supports; the desktop and mobile apps use libmpv + FFmpeg for full format,
+> audio and HDR support.
 
 ## Why HIMAL?
 
