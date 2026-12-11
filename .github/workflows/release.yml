@@ -25,11 +25,11 @@ jobs:
       - name: Package
         run: |
           cd build/windows/x64/runner/Release
-          7z a ../../../himal-windows.zip *
+          7z a himal-windows.zip *
       - uses: actions/upload-artifact@v4
         with:
           name: himal-windows
-          path: build/himal-windows.zip
+          path: build/windows/x64/runner/Release/himal-windows.zip
 
   build-linux:
     runs-on: ubuntu-latest
