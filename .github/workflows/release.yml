@@ -102,10 +102,12 @@ jobs:
       - run: flutter create --project-name himal_video_player --platforms=ios .
       - run: flutter pub get
       - run: flutter build ios --release --no-codesign
+      - name: Package
+        run: cd build/ios/iphoneos && zip -r himal-ios.zip Runner.app
       - uses: actions/upload-artifact@v4
         with:
           name: himal-ios
-          path: build/ios/iphoneos/*.app
+          path: build/ios/iphoneos/himal-ios.zip
 
   build-web:
     runs-on: ubuntu-latest
@@ -118,10 +120,12 @@ jobs:
       - run: flutter create --project-name himal_video_player --platforms=web .
       - run: flutter pub get
       - run: flutter build web --release
+      - name: Package
+        run: cd build/web && zip -r ../himal-web.zip .
       - uses: actions/upload-artifact@v4
         with:
           name: himal-web
-          path: build/web/
+          path: build/himal-web.zip
 
   release:
     needs: [build-windows, build-linux, build-macos, build-android, build-ios, build-web]
@@ -137,4 +141,9 @@ jobs:
         with:
           generate_release_notes: true
           files: |
-            artifacts/**/*
+            artifacts/himal-windows/himal-windows.zip
+            artifacts/himal-linux/bundle.tar.gz
+            artifacts/himal-macos/himal-macos.zip
+            artifacts/himal-android/app-release.apk
+            artifacts/himal-ios/himal-ios.zip
+            artifacts/himal-web/himal-web.zip
