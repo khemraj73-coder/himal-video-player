@@ -113,16 +113,13 @@ class AppConstants {
     'dfxp',
   };
 
-  static const Set<String> playlistExtensions = {
-    'm3u',
-    'm3u8',
-    'pls',
-    'xspf',
-  };
+  static const Set<String> playlistExtensions = {'m3u', 'm3u8', 'pls', 'xspf'};
 
   // All openable media
-  static Set<String> get mediaExtensions =>
-      {...videoExtensions, ...audioExtensions};
+  static Set<String> get mediaExtensions => {
+    ...videoExtensions,
+    ...audioExtensions,
+  };
 
   // Theme
   static const Color defaultAccent = Color(0xFFE53935); // Himalayan red

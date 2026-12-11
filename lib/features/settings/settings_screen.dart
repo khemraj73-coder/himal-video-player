@@ -26,7 +26,9 @@ class SettingsScreen extends StatelessWidget {
               onChanged: (m) => m != null ? sc.setThemeMode(m) : null,
               items: const [
                 DropdownMenuItem(
-                    value: ThemeMode.system, child: Text('System')),
+                  value: ThemeMode.system,
+                  child: Text('System'),
+                ),
                 DropdownMenuItem(value: ThemeMode.light, child: Text('Light')),
                 DropdownMenuItem(value: ThemeMode.dark, child: Text('Dark')),
               ],
@@ -39,22 +41,25 @@ class SettingsScreen extends StatelessWidget {
               spacing: 6,
               children: [
                 _ColorDot(
-                    color: AppConstants.defaultAccent,
-                    selected: sc.accentColor == AppConstants.defaultAccent,
-                    onTap: () => sc.setAccentColor(AppConstants.defaultAccent)),
+                  color: AppConstants.defaultAccent,
+                  selected: sc.accentColor == AppConstants.defaultAccent,
+                  onTap: () => sc.setAccentColor(AppConstants.defaultAccent),
+                ),
                 _ColorDot(
-                    color: AppColors.secondary,
-                    selected: sc.accentColor == AppColors.secondary,
-                    onTap: () => sc.setAccentColor(AppColors.secondary)),
+                  color: AppColors.secondary,
+                  selected: sc.accentColor == AppColors.secondary,
+                  onTap: () => sc.setAccentColor(AppColors.secondary),
+                ),
                 _ColorDot(
-                    color: AppConstants.himalayanGreen,
-                    selected: sc.accentColor == AppConstants.himalayanGreen,
-                    onTap: () =>
-                        sc.setAccentColor(AppConstants.himalayanGreen)),
+                  color: AppConstants.himalayanGreen,
+                  selected: sc.accentColor == AppConstants.himalayanGreen,
+                  onTap: () => sc.setAccentColor(AppConstants.himalayanGreen),
+                ),
                 _ColorDot(
-                    color: AppConstants.himalayanGold,
-                    selected: sc.accentColor == AppConstants.himalayanGold,
-                    onTap: () => sc.setAccentColor(AppConstants.himalayanGold)),
+                  color: AppConstants.himalayanGold,
+                  selected: sc.accentColor == AppConstants.himalayanGold,
+                  onTap: () => sc.setAccentColor(AppConstants.himalayanGold),
+                ),
               ],
             ),
           ),
@@ -201,7 +206,8 @@ class SettingsScreen extends StatelessWidget {
             leading: Icon(Icons.info_outline),
             title: Text('HIMAL Video Player'),
             subtitle: Text(
-                'Version ${AppConstants.appVersion} • Free & Open Source (MIT)'),
+              'Version ${AppConstants.appVersion} • Free & Open Source (MIT)',
+            ),
           ),
           ListTile(
             leading: const Icon(Icons.system_update),
@@ -222,11 +228,13 @@ class SettingsScreen extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.code),
             title: const Text('Source code'),
-            subtitle:
-                const Text('github.com/khemraj73-coder/himal-video-player'),
+            subtitle: const Text(
+              'github.com/khemraj73-coder/himal-video-player',
+            ),
             onTap: () => launchUrl(
               Uri.parse(
-                  'https://github.com/khemraj73-coder/himal-video-player'),
+                'https://github.com/khemraj73-coder/himal-video-player',
+              ),
               mode: LaunchMode.externalApplication,
             ),
           ),
@@ -252,15 +260,15 @@ class SettingsScreen extends StatelessWidget {
           error != null
               ? 'Could not check for updates'
               : availableUpdate == null
-                  ? 'You are up to date'
-                  : 'Update available',
+              ? 'You are up to date'
+              : 'Update available',
         ),
         content: Text(
           error != null
               ? error.toString()
               : availableUpdate == null
-                  ? 'HIMAL ${AppConstants.appVersion} is the latest release.'
-                  : 'Version ${availableUpdate.version} is available.',
+              ? 'HIMAL ${AppConstants.appVersion} is the latest release.'
+              : 'Version ${availableUpdate.version} is available.',
         ),
         actions: [
           TextButton(
@@ -291,9 +299,9 @@ class _Section extends StatelessWidget {
       child: Text(
         title,
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: Theme.of(context).colorScheme.primary,
-              fontWeight: FontWeight.bold,
-            ),
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
@@ -303,8 +311,11 @@ class _ColorDot extends StatelessWidget {
   final Color color;
   final bool selected;
   final VoidCallback onTap;
-  const _ColorDot(
-      {required this.color, required this.selected, required this.onTap});
+  const _ColorDot({
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
   @override
   Widget build(BuildContext context) {
     return GestureDetector(

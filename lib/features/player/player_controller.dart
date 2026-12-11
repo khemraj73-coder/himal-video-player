@@ -40,11 +40,11 @@ class MediaItem {
   }
 
   Map<String, Object?> toJson() => {
-        'path': path,
-        'title': title,
-        'durationMs': duration?.inMilliseconds,
-        'thumbnailPath': thumbnailPath,
-      };
+    'path': path,
+    'title': title,
+    'durationMs': duration?.inMilliseconds,
+    'thumbnailPath': thumbnailPath,
+  };
 
   static MediaItem? fromJson(Object? value) {
     if (value is! Map<String, dynamic>) return null;
@@ -71,9 +71,7 @@ class MediaItem {
 class PlayerController extends ChangeNotifier {
   PlayerController() {
     _player = Player(
-      configuration: const PlayerConfiguration(
-        title: 'HIMAL Video Player',
-      ),
+      configuration: const PlayerConfiguration(title: 'HIMAL Video Player'),
     );
     _videoController = VideoController(_player);
     _bindEvents();
@@ -147,9 +145,9 @@ class PlayerController extends ChangeNotifier {
   void setVolumeBoost(double percent) {
     _volumeBoost = (percent / 100).clamp(1.0, 2.0).toDouble();
     unawaited(
-      _player
-          .setVolume(_muted ? 0 : _volume * 100 * _volumeBoost)
-          .catchError((Object error) {
+      _player.setVolume(_muted ? 0 : _volume * 100 * _volumeBoost).catchError((
+        Object error,
+      ) {
         debugPrint('Could not apply volume boost: $error');
       }),
     );
@@ -191,18 +189,18 @@ class PlayerController extends ChangeNotifier {
   int get activeAudio => _activeAudio;
 
   static String _audioLabel(AudioTrack track) {
-    final parts = [track.title, track.language]
-        .where((e) => e != null && e.isNotEmpty)
-        .cast<String>()
-        .toList();
+    final parts = [
+      track.title,
+      track.language,
+    ].where((e) => e != null && e.isNotEmpty).cast<String>().toList();
     return parts.isEmpty ? 'Track ${track.id}' : parts.join(' · ');
   }
 
   static String _subtitleLabel(SubtitleTrack track) {
-    final parts = [track.title, track.language]
-        .where((e) => e != null && e.isNotEmpty)
-        .cast<String>()
-        .toList();
+    final parts = [
+      track.title,
+      track.language,
+    ].where((e) => e != null && e.isNotEmpty).cast<String>().toList();
     return parts.isEmpty ? 'Track ${track.id}' : parts.join(' · ');
   }
 
@@ -215,13 +213,16 @@ class PlayerController extends ChangeNotifier {
 
     _recent
       ..clear()
-      ..addAll(_decodeMediaItems(prefs.getString('himal_recent')).take(
-            AppConstants.maxRecentFiles,
-          ));
+      ..addAll(
+        _decodeMediaItems(prefs.getString('himal_recent'))
+            .take(AppConstants.maxRecentFiles),
+      );
     _favorites
       ..clear()
-      ..addAll(_decodeMediaItems(prefs.getString('himal_favorites'))
-          .take(AppConstants.maxFavorites));
+      ..addAll(
+        _decodeMediaItems(prefs.getString('himal_favorites'))
+            .take(AppConstants.maxFavorites),
+      );
 
     final savedPositions = prefs.getString('himal_positions');
     if (savedPositions != null) {
@@ -267,9 +268,11 @@ class PlayerController extends ChangeNotifier {
       );
       await prefs.setString(
         'himal_positions',
-        jsonEncode(_positions.map(
-          (path, position) => MapEntry(path, position.inMilliseconds),
-        )),
+        jsonEncode(
+          _positions.map(
+            (path, position) => MapEntry(path, position.inMilliseconds),
+          ),
+        ),
       );
     } catch (error) {
       debugPrint('Could not save the media library: $error');
@@ -291,69 +294,92 @@ class PlayerController extends ChangeNotifier {
   }
 
   void _bindEvents() {
-    _subscriptions.add(_player.stream.playing.listen((playing) {
-      if (playing) {
-        _status = PlayerStatus.playing;
-      } else if (_status == PlayerStatus.playing) {
-        _status = PlayerStatus.paused;
-      }
-      notifyListeners();
-    }));
+    _subscriptions.add(
+      _player.stream.playing.listen((playing) {
+        if (playing) {
+          _status = PlayerStatus.playing;
+        } else if (_status == PlayerStatus.playing) {
+          _status = PlayerStatus.paused;
+        }
+        notifyListeners();
+      }),
+    );
 
-    _subscriptions.add(_player.stream.buffering.listen((buffering) {
-      if (buffering && _status == PlayerStatus.playing) {
-        _status = PlayerStatus.buffering;
-      } else if (!buffering && _status == PlayerStatus.buffering) {
-        _status = PlayerStatus.playing;
-      }
-      notifyListeners();
-    }));
+    _subscriptions.add(
+      _player.stream.buffering.listen((buffering) {
+        if (buffering && _status == PlayerStatus.playing) {
+          _status = PlayerStatus.buffering;
+        } else if (!buffering && _status == PlayerStatus.buffering) {
+          _status = PlayerStatus.playing;
+        }
+        notifyListeners();
+      }),
+    );
 
-    _subscriptions.add(_player.stream.position.listen((pos) {
-      _position = pos;
-      notifyListeners();
-    }));
+    _subscriptions.add(
+      _player.stream.position.listen((pos) {
+        _position = pos;
+        notifyListeners();
+      }),
+    );
 
-    _subscriptions.add(_player.stream.duration.listen((dur) {
-      _duration = dur;
-      notifyListeners();
-    }));
+    _subscriptions.add(
+      _player.stream.duration.listen((dur) {
+        _duration = dur;
+        notifyListeners();
+      }),
+    );
 
-    _subscriptions.add(_player.stream.volume.listen((v) {
-      if (!_muted) {
-        _volume = (v / (100.0 * _volumeBoost)).clamp(0.0, 1.0).toDouble();
-      }
-      notifyListeners();
-    }));
+    _subscriptions.add(
+      _player.stream.volume.listen((v) {
+        if (!_muted) {
+          _volume = (v / (100.0 * _volumeBoost)).clamp(0.0, 1.0).toDouble();
+        }
+        notifyListeners();
+      }),
+    );
 
-    _subscriptions.add(_player.stream.rate.listen((r) {
-      _speed = r;
-      notifyListeners();
-    }));
+    _subscriptions.add(
+      _player.stream.rate.listen((r) {
+        _speed = r;
+        notifyListeners();
+      }),
+    );
 
-    _subscriptions.add(_player.stream.error.listen((err) {
-      _errorMessage = err;
-      _status = PlayerStatus.error;
-      notifyListeners();
-    }));
+    _subscriptions.add(
+      _player.stream.error.listen((err) {
+        _errorMessage = err;
+        _status = PlayerStatus.error;
+        notifyListeners();
+      }),
+    );
 
-    _subscriptions.add(_player.stream.completed.listen((completed) {
-      if (completed) {
-        _onCompleted();
-      }
-    }));
+    _subscriptions.add(
+      _player.stream.completed.listen((completed) {
+        if (completed) {
+          _onCompleted();
+        }
+      }),
+    );
 
-    _subscriptions.add(_player.stream.tracks.listen((tracks) {
-      _subtitleTrackObjects =
-          tracks.subtitle.where((t) => !isSyntheticTrackId(t.id)).toList();
-      _audioTrackObjects =
-          tracks.audio.where((t) => !isSyntheticTrackId(t.id)).toList();
-      notifyListeners();
-    }));
+    _subscriptions.add(
+      _player.stream.tracks.listen((tracks) {
+        _subtitleTrackObjects = tracks.subtitle
+            .where((t) => !isSyntheticTrackId(t.id))
+            .toList();
+        _audioTrackObjects = tracks.audio
+            .where((t) => !isSyntheticTrackId(t.id))
+            .toList();
+        notifyListeners();
+      }),
+    );
   }
 
-  Future<void> open(MediaItem item,
-      {List<MediaItem>? playlist, int index = 0}) async {
+  Future<void> open(
+    MediaItem item, {
+    List<MediaItem>? playlist,
+    int index = 0,
+  }) async {
     await _libraryLoaded;
     if (_disposed) return;
     _status = PlayerStatus.loading;
@@ -463,9 +489,7 @@ class PlayerController extends ChangeNotifier {
   Future<void> volumeDown() async => setVolume(_volume - 0.05);
   Future<void> toggleMute() async {
     _muted = !_muted;
-    await _player.setVolume(
-      _muted ? 0 : _volume * 100 * _volumeBoost,
-    );
+    await _player.setVolume(_muted ? 0 : _volume * 100 * _volumeBoost);
     notifyListeners();
   }
 
@@ -484,8 +508,9 @@ class PlayerController extends ChangeNotifier {
 
   Future<void> toggleLoop() async {
     _looping = !_looping;
-    await _player
-        .setPlaylistMode(_looping ? PlaylistMode.loop : PlaylistMode.none);
+    await _player.setPlaylistMode(
+      _looping ? PlaylistMode.loop : PlaylistMode.none,
+    );
     notifyListeners();
   }
 

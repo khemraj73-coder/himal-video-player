@@ -6,10 +6,14 @@ import 'package:url_launcher/url_launcher.dart';
 import '../constants/app_constants.dart';
 
 bool isVersionNewer(String latest, String current) {
-  final latestParts =
-      latest.split('.').map((e) => int.tryParse(e) ?? 0).toList();
-  final currentParts =
-      current.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+  final latestParts = latest
+      .split('.')
+      .map((e) => int.tryParse(e) ?? 0)
+      .toList();
+  final currentParts = current
+      .split('.')
+      .map((e) => int.tryParse(e) ?? 0)
+      .toList();
   for (var i = 0; i < 3; i++) {
     final latestPart = i < latestParts.length ? latestParts[i] : 0;
     final currentPart = i < currentParts.length ? currentParts[i] : 0;
@@ -64,6 +68,9 @@ class UpdateInfo {
   final String version;
   final String url;
   final String notes;
-  const UpdateInfo(
-      {required this.version, required this.url, required this.notes});
+  const UpdateInfo({
+    required this.version,
+    required this.url,
+    required this.notes,
+  });
 }

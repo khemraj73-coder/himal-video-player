@@ -100,7 +100,9 @@ class SettingsController extends ChangeNotifier {
     await prefs.setString('subtitleColor', _subtitleColor);
     await prefs.setBool('equalizerEnabled', _equalizerEnabled);
     await prefs.setStringList(
-        'equalizerBands', _equalizerBands.map((e) => e.toString()).toList());
+      'equalizerBands',
+      _equalizerBands.map((e) => e.toString()).toList(),
+    );
     await prefs.setBool('keepScreenOn', _keepScreenOn);
     await prefs.setBool('backgroundPlay', _backgroundPlay);
     await prefs.setDouble('volumeBoost', _volumeBoost);

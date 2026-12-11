@@ -99,7 +99,9 @@ class _HomeScreenState extends State<HomeScreen> {
         onDestinationSelected: (i) => setState(() => _tab = i),
         destinations: const [
           NavigationDestination(
-              icon: Icon(Icons.video_library), label: 'Library'),
+            icon: Icon(Icons.video_library),
+            label: 'Library',
+          ),
           NavigationDestination(icon: Icon(Icons.history), label: 'Recent'),
           NavigationDestination(icon: Icon(Icons.favorite), label: 'Favorites'),
         ],
@@ -120,24 +122,20 @@ class _HomeScreenState extends State<HomeScreen> {
       withData: kIsWeb,
     );
     if (result == null || result.files.isEmpty) return;
-    final items = result.files.map((file) {
-      final path = file.path;
-      if (path != null) {
-        return MediaItem(
-          path: path,
-          title: file.name,
-        );
-      }
-      final bytes = file.bytes;
-      if (kIsWeb && bytes != null) {
-        return MediaItem(
-          path: file.name,
-          title: file.name,
-          bytes: bytes,
-        );
-      }
-      return null;
-    }).whereType<MediaItem>().toList();
+    final items = result.files
+        .map((file) {
+          final path = file.path;
+          if (path != null) {
+            return MediaItem(path: path, title: file.name);
+          }
+          final bytes = file.bytes;
+          if (kIsWeb && bytes != null) {
+            return MediaItem(path: file.name, title: file.name, bytes: bytes);
+          }
+          return null;
+        })
+        .whereType<MediaItem>()
+        .toList();
     if (items.isEmpty) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -171,18 +169,19 @@ class _LibraryTab extends StatelessWidget {
     if (items.isNotEmpty) {
       return ListView.builder(
         itemCount: items.length,
-        itemBuilder: (context, i) => _MediaTile(
-          item: items[i],
-          controller: controller,
-        ),
+        itemBuilder: (context, i) =>
+            _MediaTile(item: items[i], controller: controller),
       );
     }
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.video_library_outlined,
-              size: 80, color: Colors.grey.shade400),
+          Icon(
+            Icons.video_library_outlined,
+            size: 80,
+            color: Colors.grey.shade400,
+          ),
           const SizedBox(height: 16),
           Text(
             'Your library is empty',
@@ -191,9 +190,7 @@ class _LibraryTab extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'Tap "Open" to play a video or audio file.',
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
+            style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(color: Colors.grey),
           ),
           const SizedBox(height: 24),
@@ -288,8 +285,9 @@ class _FavoritesTab extends StatelessWidget {
     }).toList();
     if (items.isEmpty) {
       return Center(
-        child:
-            Text(query.isEmpty ? 'No favorites yet' : 'No matching favorites'),
+        child: Text(
+          query.isEmpty ? 'No favorites yet' : 'No matching favorites',
+        ),
       );
     }
     return ListView.builder(
