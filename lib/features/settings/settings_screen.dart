@@ -218,7 +218,7 @@ class SettingsScreen extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.email_outlined),
               title: const Text('Contact'),
-              subtitle: Text(AppConstants.developerEmail),
+              subtitle: const Text(AppConstants.developerEmail),
               onTap: () => launchUrl(
                 Uri.parse('mailto:${AppConstants.developerEmail}'),
                 mode: LaunchMode.externalApplication,
@@ -230,13 +230,13 @@ class SettingsScreen extends StatelessWidget {
             subtitle: const Text('Uses the latest GitHub release'),
             onTap: () => _checkForUpdates(context),
           ),
-          Padding(
-            padding: const EdgeInsets.all(16),
+          const Padding(
+            padding: EdgeInsets.all(16),
             child: Center(
               child: Text(
                 'Made with ❤️ by ${AppConstants.developerName}\nनेपालीले सबैका लागि बनाएको',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontStyle: FontStyle.italic),
+                style: TextStyle(fontStyle: FontStyle.italic),
               ),
             ),
           ),
