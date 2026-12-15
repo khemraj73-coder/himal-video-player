@@ -29,12 +29,23 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pc = context.watch<PlayerController>();
+    // The native video surface does not need to rebuild for every position tick.
+    // Subscribe this screen only to the small set of values that affect its layout.
+    final pc = context.read<PlayerController>();
+    final aspectRatio = context.select<PlayerController, double?>(
+      (controller) => controller.aspectRatio,
+    );
+    final status = context.select<PlayerController, PlayerStatus>(
+      (controller) => controller.status,
+    );
+    final showControls = context.select<PlayerController, bool>(
+      (controller) => controller.showControls,
+    );
     final video = Video(
       key: _videoKey,
       controller: pc.videoController,
       controls: NoVideoControls,
-      fit: _fitFor(pc.aspectRatio),
+      fit: _fitFor(aspectRatio),
       filterQuality: FilterQuality.medium,
     );
     return Scaffold(
@@ -52,16 +63,16 @@ class _PlayerScreenState extends State<PlayerScreen> {
         child: Stack(
           children: [
             Center(
-              child: pc.aspectRatio == null || pc.aspectRatio == -1
+              child: aspectRatio == null || aspectRatio == -1
                   ? video
-                  : AspectRatio(aspectRatio: pc.aspectRatio!, child: video),
+                  : AspectRatio(aspectRatio: aspectRatio!, child: video),
             ),
-            if (pc.status == PlayerStatus.loading ||
-                pc.status == PlayerStatus.buffering)
+            if (status == PlayerStatus.loading ||
+                status == PlayerStatus.buffering)
               const Center(
                 child: CircularProgressIndicator(color: Colors.white),
               ),
-            if (pc.status == PlayerStatus.error)
+            if (status == PlayerStatus.error)
               Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
@@ -83,7 +94,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   ),
                 ),
               ),
-            if (pc.showControls) _ControlsOverlay(pc: pc),
+            if (showControls)
+              Consumer<PlayerController>(
+                builder: (context, controller, _) =>
+                    _ControlsOverlay(pc: controller),
+              ),
           ],
         ),
       ),
