@@ -65,7 +65,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
             Center(
               child: aspectRatio == null || aspectRatio == -1
                   ? video
-                  : AspectRatio(aspectRatio: aspectRatio!, child: video),
+                  : AspectRatio(aspectRatio: aspectRatio, child: video),
             ),
             if (status == PlayerStatus.loading ||
                 status == PlayerStatus.buffering)
