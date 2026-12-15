@@ -29,18 +29,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pc = context.watch<PlayerController>();
-    final video = Video(
-      key: _videoKey,
-      controller: pc.videoController,
-      controls: NoVideoControls,
-      fit: _fitFor(pc.aspectRatio),
-      filterQuality: FilterQuality.medium,
-    );
+    final pc = context.read<PlayerController>();
     return Scaffold(
       backgroundColor: Colors.black,
       body: GestureDetector(
-        onTap: () => pc.toggleControls(),
+        onTap: pc.toggleControls,
         onDoubleTapDown: (d) {
           final w = MediaQuery.of(context).size.width;
           if (d.localPosition.dx < w / 2) {
@@ -51,39 +44,58 @@ class _PlayerScreenState extends State<PlayerScreen> {
         },
         child: Stack(
           children: [
-            Center(
-              child: pc.aspectRatio == null || pc.aspectRatio == -1
-                  ? video
-                  : AspectRatio(aspectRatio: pc.aspectRatio!, child: video),
+            Selector<PlayerController, double?>(
+              selector: (_, controller) => controller.aspectRatio,
+              builder: (context, ratio, _) {
+                final video = Video(
+                  key: _videoKey,
+                  controller: pc.videoController,
+                  controls: NoVideoControls,
+                  fit: _fitFor(ratio),
+                  filterQuality: FilterQuality.medium,
+                );
+                return Center(
+                  child: ratio == null || ratio == -1
+                      ? video
+                      : AspectRatio(aspectRatio: ratio, child: video),
+                );
+              },
             ),
-            if (pc.status == PlayerStatus.loading ||
-                pc.status == PlayerStatus.buffering)
-              const Center(
-                child: CircularProgressIndicator(color: Colors.white),
-              ),
-            if (pc.status == PlayerStatus.error)
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.error_outline,
-                        color: Colors.red,
-                        size: 48,
+            Consumer<PlayerController>(
+              builder: (context, controller, _) => Stack(
+                children: [
+                  if (controller.status == PlayerStatus.loading ||
+                      controller.status == PlayerStatus.buffering)
+                    const Center(
+                      child: CircularProgressIndicator(color: Colors.white),
+                    ),
+                  if (controller.status == PlayerStatus.error)
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.error_outline,
+                              color: Colors.red,
+                              size: 48,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              controller.errorMessage ?? 'Playback error',
+                              style: const TextStyle(color: Colors.white),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 12),
-                      Text(
-                        pc.errorMessage ?? 'Playback error',
-                        style: const TextStyle(color: Colors.white),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
+                    ),
+                  if (controller.showControls)
+                    _ControlsOverlay(pc: controller),
+                ],
               ),
-            if (pc.showControls) _ControlsOverlay(pc: pc),
+            ),
           ],
         ),
       ),
