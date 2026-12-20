@@ -14,19 +14,19 @@ lib/
 ├── app.dart               # MaterialApp + providers
 ├── core/
 │   ├── constants/         # app constants, colors
-│   ├── platform/          # desktop vs web platform checks
+│   ├── platform/          # platform checks and conditional file IO
 │   ├── services/          # update check service
 │   ├── theme/             # light/dark themes
-│   └── utils/             # pure playback helpers
+│   └── utils/             # pure playback and playlist helpers
 ├── features/
-│   ├── player/            # player screen + controller (MediaItem model)
+│   ├── player/            # player screen, controller, shortcuts (MediaItem)
 │   └── settings/          # settings screen + controller
 └── screens/
     └── home_screen.dart   # library / recent / favorites tabs
 ```
 
-Dedicated library, playlist and onboarding modules are planned but not
-implemented yet (see the roadmap in the README).
+Dedicated library, playlist-management and onboarding modules are planned but
+not implemented yet (see the roadmap in the README).
 
 ## State management
 
@@ -40,10 +40,17 @@ implemented yet (see the roadmap in the README).
 a reactive API (play, pause, seek, volume, speed, tracks) and listens to streams
 for position/duration/status updates.
 
+Keyboard shortcuts are mapped in `features/player/player_shortcuts.dart` and
+handled by `PlayerScreen`. Playlist files (M3U/M3U8, PLS, XSPF) are parsed by
+the pure helpers in `core/utils/playlist_parser.dart`; `home_screen.dart`
+resolves their entries and queues them through `PlayerController.openItems`.
+
 ## Platform specifics
 
 - Desktop windowing via `window_manager`, guarded by the conditional
   `core/platform/platform_info.dart` import so web builds never call it.
+- Path-based file reads go through `core/platform/file_reader.dart`, which is
+  stubbed on the web where the file picker provides bytes in memory.
 - The keep-screen-on, background-play and subtitle-style preferences are
   persisted by `SettingsController`, but they are not yet applied to playback
   (tracked in the roadmap).

@@ -8,8 +8,9 @@ MP4, MKV, AVI, MOV, WMV, FLV, WebM, TS, M2TS, MTS, MPG, MPEG, VOB, OGV, 3GP, 3G2
 ASF, RM, RMVB, DIVX, F4V, M4V, MXF, DV, OGM, MKA, M4A, MP3, FLAC, WAV, OGG, OPUS,
 AAC, WMA, APE, ALAC, AIFF, CAF, DTS, AC3, EAC3, TTA, WV.
 
-Playlist files (M3U, M3U8, PLS, XSPF) are not imported yet; the in-app playlist
-is the queue of files you open.
+Playlist files (M3U, M3U8, PLS, XSPF) can be imported from the Open picker;
+their entries are queued in the player. HLS manifests (`#EXT-X-*` tags) are
+skipped because network streams are not supported yet.
 
 ## Video codecs
 H.264/AVC, H.265/HEVC, AV1, VP8, VP9, MPEG-1, MPEG-2, MPEG-4 Part 2, VC-1, Theora,

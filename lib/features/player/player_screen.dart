@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -9,6 +12,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/playback_utils.dart';
 import 'player_controller.dart';
+import 'player_shortcuts.dart';
 
 class PlayerScreen extends StatefulWidget {
   const PlayerScreen({super.key});
@@ -19,12 +23,62 @@ class PlayerScreen extends StatefulWidget {
 
 class _PlayerScreenState extends State<PlayerScreen> {
   final GlobalKey<VideoState> _videoKey = GlobalKey<VideoState>();
+  final FocusNode _keyboardFocusNode = FocusNode(
+    debugLabel: 'himal-player-keyboard',
+  );
 
   @override
   void initState() {
     super.initState();
     final pc = context.read<PlayerController>();
     pc.setShowControls(true);
+  }
+
+  @override
+  void dispose() {
+    _keyboardFocusNode.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+    final shortcut = playerShortcutForKey(event.logicalKey);
+    if (shortcut == null) return KeyEventResult.ignored;
+    final isKeyDown = event is KeyDownEvent;
+    final isRepeat = event is KeyRepeatEvent;
+    if (!isKeyDown && !(isRepeat && playerShortcutRepeats(shortcut))) {
+      return KeyEventResult.ignored;
+    }
+    final pc = context.read<PlayerController>();
+    switch (shortcut) {
+      case PlayerShortcut.playPause:
+        unawaited(pc.togglePlayPause());
+        break;
+      case PlayerShortcut.seekBackward:
+        unawaited(pc.seekBackward());
+        break;
+      case PlayerShortcut.seekForward:
+        unawaited(pc.seekForward());
+        break;
+      case PlayerShortcut.volumeUp:
+        unawaited(pc.volumeUp());
+        break;
+      case PlayerShortcut.volumeDown:
+        unawaited(pc.volumeDown());
+        break;
+      case PlayerShortcut.mute:
+        unawaited(pc.toggleMute());
+        break;
+      case PlayerShortcut.fullscreen:
+        unawaited(_toggleFullscreen());
+        break;
+      case PlayerShortcut.next:
+        unawaited(pc.next());
+        break;
+      case PlayerShortcut.previous:
+        unawaited(pc.previous());
+        break;
+    }
+    return KeyEventResult.handled;
   }
 
   @override
@@ -37,54 +91,59 @@ class _PlayerScreenState extends State<PlayerScreen> {
       fit: _fitFor(pc.aspectRatio),
       filterQuality: FilterQuality.medium,
     );
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: GestureDetector(
-        onTap: () => pc.toggleControls(),
-        onDoubleTapDown: (d) {
-          final w = MediaQuery.of(context).size.width;
-          if (d.localPosition.dx < w / 2) {
-            pc.seekBackward();
-          } else {
-            pc.seekForward();
-          }
-        },
-        child: Stack(
-          children: [
-            Center(
-              child: pc.aspectRatio == null || pc.aspectRatio == -1
-                  ? video
-                  : AspectRatio(aspectRatio: pc.aspectRatio!, child: video),
-            ),
-            if (pc.status == PlayerStatus.loading ||
-                pc.status == PlayerStatus.buffering)
-              const Center(
-                child: CircularProgressIndicator(color: Colors.white),
-              ),
-            if (pc.status == PlayerStatus.error)
+    return Focus(
+      focusNode: _keyboardFocusNode,
+      autofocus: true,
+      onKeyEvent: _handleKeyEvent,
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: GestureDetector(
+          onTap: () => pc.toggleControls(),
+          onDoubleTapDown: (d) {
+            final w = MediaQuery.of(context).size.width;
+            if (d.localPosition.dx < w / 2) {
+              pc.seekBackward();
+            } else {
+              pc.seekForward();
+            }
+          },
+          child: Stack(
+            children: [
               Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.error_outline,
-                        color: Colors.red,
-                        size: 48,
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        pc.errorMessage ?? 'Playback error',
-                        style: const TextStyle(color: Colors.white),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
+                child: pc.aspectRatio == null || pc.aspectRatio == -1
+                    ? video
+                    : AspectRatio(aspectRatio: pc.aspectRatio!, child: video),
+              ),
+              if (pc.status == PlayerStatus.loading ||
+                  pc.status == PlayerStatus.buffering)
+                const Center(
+                  child: CircularProgressIndicator(color: Colors.white),
+                ),
+              if (pc.status == PlayerStatus.error)
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.error_outline,
+                          color: Colors.red,
+                          size: 48,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          pc.errorMessage ?? 'Playback error',
+                          style: const TextStyle(color: Colors.white),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            if (pc.showControls) _ControlsOverlay(pc: pc),
-          ],
+              if (pc.showControls) _ControlsOverlay(pc: pc),
+            ],
+          ),
         ),
       ),
     );
@@ -141,6 +200,9 @@ class _ControlsOverlay extends StatelessWidget {
                 const SizedBox(width: 24),
                 IconButton(
                   iconSize: 64,
+                  tooltip: pc.status == PlayerStatus.playing
+                      ? 'Pause (Space)'
+                      : 'Play (Space)',
                   icon: Icon(
                     pc.status == PlayerStatus.playing
                         ? Icons.pause_circle_filled
@@ -204,6 +266,7 @@ class _ControlsOverlay extends StatelessWidget {
                     children: [
                       // Volume
                       IconButton(
+                        tooltip: 'Mute (M)',
                         icon: Icon(
                           pc.muted ? Icons.volume_off : Icons.volume_up,
                           color: Colors.white,
@@ -268,7 +331,7 @@ class _ControlsOverlay extends StatelessWidget {
                       IconButton(
                         icon: const Icon(Icons.fullscreen, color: Colors.white),
                         onPressed: _toggleFullscreen,
-                        tooltip: 'Fullscreen',
+                        tooltip: 'Fullscreen (F)',
                       ),
                     ],
                   ),
@@ -279,18 +342,6 @@ class _ControlsOverlay extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  Future<void> _toggleFullscreen() async {
-    if (kIsWeb) return;
-    const desktop = {
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-      TargetPlatform.macOS,
-    };
-    if (!desktop.contains(defaultTargetPlatform)) return;
-    final isFullScreen = await windowManager.isFullScreen();
-    await windowManager.setFullScreen(!isFullScreen);
   }
 
   String _fmt(Duration d) => formatPlaybackDuration(d);
@@ -511,4 +562,18 @@ class _ControlsOverlay extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Toggles fullscreen on desktop platforms; a no-op elsewhere (web and
+/// mobile), matching the fullscreen button in the controls overlay.
+Future<void> _toggleFullscreen() async {
+  if (kIsWeb) return;
+  const desktop = {
+    TargetPlatform.windows,
+    TargetPlatform.linux,
+    TargetPlatform.macOS,
+  };
+  if (!desktop.contains(defaultTargetPlatform)) return;
+  final isFullScreen = await windowManager.isFullScreen();
+  await windowManager.setFullScreen(!isFullScreen);
 }

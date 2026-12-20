@@ -65,12 +65,25 @@ SRT, ASS/SSA, VTT, SUB, IDX, PGS (Blu-ray), DVD (VOBSUB), TTML, and embedded tex
 - 🔊 Full audio format & surround sound support
 - 📝 Subtitle track selection and loading external subtitle files
 - 🎞️ Multi-file playlists, recent files, favorites
+- 📂 Playlist-file import (M3U, M3U8, PLS, XSPF)
+- ⌨️ Keyboard shortcuts: play/pause, seek, volume, mute, fullscreen, next/previous
 - 🖥️ Desktop fullscreen and windowed playback
 - 🎨 Light/Dark themes + accent color picker
 - 🔎 Search recent and favorite media
 - 💾 Persistent favorites, recent files, and resume positions
 - 🖱️ Tap to toggle controls, double-tap to seek
 - 🔒 No telemetry, no ads, no tracking
+
+### Keyboard shortcuts (player)
+
+| Key | Action |
+| --- | --- |
+| `Space`, `K`, media play/pause | Play / pause |
+| `←` / `→`, `J` / `L` | Seek 10 s back / forward |
+| `↑` / `↓` | Volume up / down |
+| `M` | Mute |
+| `F` | Toggle fullscreen (desktop) |
+| `N` / `P`, media next/previous | Next / previous item |
 
 See the [roadmap](#roadmap) for what is not implemented yet.
 
@@ -79,8 +92,8 @@ See the [roadmap](#roadmap) for what is not implemented yet.
 HIMAL is an actively developed app. Core playback (libmpv via `media_kit`), the
 recent/favorites library, settings and release builds for Windows, Linux, macOS,
 Android and iOS are in place; the web build is hosted on GitHub Pages. Casting,
-network streams, keyboard shortcuts, Picture-in-Picture, equalizer processing,
-playlist-file import and full UI translations are still on the roadmap. Details:
+network streams, Picture-in-Picture, equalizer processing, mobile gesture
+controls and full UI translations are still on the roadmap. Details:
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/FORMATS.md](docs/FORMATS.md).
 
 ## Getting started
@@ -116,12 +129,12 @@ lib/
 ├── app.dart                  # MaterialApp + providers
 ├── core/
 │   ├── constants/            # app-wide constants and colors
-│   ├── platform/             # desktop vs web platform checks
+│   ├── platform/             # desktop vs web platform checks, file IO
 │   ├── services/             # update check service
 │   ├── theme/                # theming
-│   └── utils/                # playback helpers
+│   └── utils/                # playback and playlist helpers
 ├── features/
-│   ├── player/               # player screen, controller, media model
+│   ├── player/               # player screen, controller, shortcuts, media model
 │   └── settings/             # settings screen + controller
 └── screens/
     └── home_screen.dart      # library / recent / favorites tabs
@@ -137,8 +150,7 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before
 ## Roadmap
 - [ ] Chromecast / DLNA casting
 - [ ] Network streams (HLS, DASH, RTSP, RTMP)
-- [ ] Playlist files (M3U, M3U8, PLS, XSPF) and playlist management screen
-- [ ] Keyboard shortcuts & media keys
+- [ ] Playlist management screen (reorder, remove, save playlists)
 - [ ] Picture-in-Picture (PiP)
 - [ ] Volume / brightness gesture controls on mobile
 - [ ] Subtitle styling, sync adjustment and online search

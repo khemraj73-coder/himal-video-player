@@ -1,10 +1,15 @@
+import 'dart:convert';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 
 import '../core/constants/app_colors.dart';
 import '../core/constants/app_constants.dart';
+import '../core/platform/file_reader.dart';
+import '../core/utils/playlist_parser.dart';
 import '../features/player/player_controller.dart';
 import '../features/player/player_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -117,32 +122,58 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _openFile(BuildContext context, PlayerController pc) async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: AppConstants.mediaExtensions.toList(),
+      allowedExtensions: [
+        ...AppConstants.mediaExtensions,
+        ...AppConstants.playlistExtensions,
+      ],
       allowMultiple: true,
       withData: kIsWeb,
     );
     if (result == null || result.files.isEmpty) return;
-    final items = result.files
-        .map((file) {
-          final path = file.path;
-          if (path != null) {
-            return MediaItem(path: path, title: file.name);
-          }
-          final bytes = file.bytes;
-          if (kIsWeb && bytes != null) {
-            return MediaItem(path: file.name, title: file.name, bytes: bytes);
-          }
-          return null;
-        })
-        .whereType<MediaItem>()
-        .toList();
-    if (items.isEmpty) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not access the selected media.')),
-        );
+
+    final items = <MediaItem>[];
+    var skippedPlaylists = 0;
+    for (final file in result.files) {
+      final extension = p.extension(file.name).toLowerCase().replaceFirst(
+        '.',
+        '',
+      );
+      if (AppConstants.playlistExtensions.contains(extension)) {
+        final imported = await _importPlaylist(file, extension);
+        if (imported == null) {
+          skippedPlaylists++;
+        } else {
+          items.addAll(imported);
+        }
+        continue;
       }
+      final item = _mediaItemFor(file);
+      if (item != null) items.add(item);
+    }
+
+    if (!context.mounted) return;
+    if (items.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            skippedPlaylists > 0
+                ? 'The selected playlist is empty or could not be read.'
+                : 'Could not access the selected media.',
+          ),
+        ),
+      );
       return;
+    }
+    if (skippedPlaylists > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            skippedPlaylists == 1
+                ? 'A playlist was skipped (empty or unreadable).'
+                : '$skippedPlaylists playlists were skipped (empty or unreadable).',
+          ),
+        ),
+      );
     }
     await pc.openItems(items);
     if (!context.mounted) return;
@@ -150,6 +181,51 @@ class _HomeScreenState extends State<HomeScreen> {
       context,
       MaterialPageRoute(builder: (_) => const PlayerScreen()),
     );
+  }
+
+  MediaItem? _mediaItemFor(PlatformFile file) {
+    final path = file.path;
+    if (path != null) {
+      return MediaItem(path: path, title: file.name);
+    }
+    final bytes = file.bytes;
+    if (kIsWeb && bytes != null) {
+      return MediaItem(path: file.name, title: file.name, bytes: bytes);
+    }
+    return null;
+  }
+
+  /// Expands a playlist file into queue items, resolving relative entries
+  /// against the playlist's directory. Returns null when nothing usable was
+  /// found.
+  Future<List<MediaItem>?> _importPlaylist(
+    PlatformFile file,
+    String extension,
+  ) async {
+    final text = await _readPlaylistText(file);
+    if (text == null) return null;
+    final path = file.path;
+    final paths = resolvePlaylistPaths(
+      parsePlaylist(text, extension: extension),
+      path == null ? null : p.dirname(path),
+    );
+    if (paths.isEmpty) return null;
+    return paths
+        .map(
+          (path) => MediaItem(
+            path: path,
+            title: p.basenameWithoutExtension(path),
+          ),
+        )
+        .toList();
+  }
+
+  Future<String?> _readPlaylistText(PlatformFile file) async {
+    final bytes = file.bytes;
+    if (bytes != null) return utf8.decode(bytes, allowMalformed: true);
+    final path = file.path;
+    if (path == null) return null;
+    return readTextFile(path);
   }
 }
 
