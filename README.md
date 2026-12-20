@@ -1,6 +1,6 @@
 # HIMAL Video Player
 
-**HIMAL** (Himalayan Integrated Media & Audio Layer) is the ultimate **free, open-source, cross-platform video player** built for everyone. It plays **every format, every codec, and every HDR standard** — HDR, HDR+, HDR10, HDR10+, Dolby Vision — with full surround-sound audio support, on **Windows, Linux, macOS, iOS and Android**.
+**HIMAL** (Himalayan Integrated Media & Audio Layer) is the ultimate **free, open-source, cross-platform video player** built for everyone. It plays **every format, every codec, and every HDR standard** — HDR, HDR+, HDR10, HDR10+, Dolby Vision — with full surround-sound audio support, on **Windows, Linux, macOS, iOS, Android and the web**.
 
 > One player. Every format. Every device. Free forever.
 >
@@ -28,6 +28,8 @@ Grab the latest build from **[Releases](https://github.com/khemraj73-coder/himal
 > codecs the browser supports; the desktop and mobile apps use libmpv + FFmpeg for full format,
 > audio and HDR support.
 
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
+
 ## Why HIMAL?
 
 Most video players force you to choose: either they support a wide range of formats but are closed-source/paid, or they are free but limited. **HIMAL** breaks that trade-off:
@@ -37,7 +39,7 @@ Most video players force you to choose: either they support a wide range of form
 - **Every audio format** — AAC, MP3, FLAC, Opus, Vorbis, AC3, E-AC3, DTS, DTS-HD, TrueHD, Dolby Atmos, PCM, and more, with channel upmixing and downmixing.
 - **Cross-platform** — a single codebase (Flutter) ships native apps for Windows, Linux, macOS, iOS and Android.
 - **Free & open source** — MIT licensed. No ads, no tracking, no premium tier. Ever.
-- **Modern UX** — gesture controls, PiP, cast, subtitles, audio track selection, equalizer, playlist, library, theming.
+- **Modern UX** — double-tap seek, subtitles, audio track selection, playlist, library, theming.
 
 ## Supported formats
 
@@ -60,20 +62,26 @@ SRT, ASS/SSA, VTT, SUB, IDX, PGS (Blu-ray), DVD (VOBSUB), TTML, and embedded tex
 
 - 🎬 Play anything — universal decoding via FFmpeg/libmpv
 - 🌈 HDR & Dolby Vision with tone mapping + passthrough
-- 🔊 Full audio format & surround sound support, equalizer, audio delay
-- 📝 Subtitle support with styling, sync adjustment, online search
-- 🎞️ Playlists, library, recent files, favorites
-- 🖱️ Gesture controls (volume, brightness, seek) on mobile
-- 🪟 Picture-in-Picture (PiP) on supported platforms
-- 📺 Cast to TV (Chromecast / DLNA) — roadmap
+- 🔊 Full audio format & surround sound support
+- 📝 Subtitle track selection and loading external subtitle files
+- 🎞️ Multi-file playlists, recent files, favorites
+- 🖥️ Desktop fullscreen and windowed playback
 - 🎨 Light/Dark themes + accent color picker
 - 🔎 Search recent and favorite media
 - 💾 Persistent favorites, recent files, and resume positions
-- 📝 Load external subtitle files
-- ⌨️ Keyboard shortcuts & media keys
-- 🌍 Multi-language UI (i18n)
-- ♿ Accessibility (screen reader friendly)
+- 🖱️ Tap to toggle controls, double-tap to seek
 - 🔒 No telemetry, no ads, no tracking
+
+See the [roadmap](#roadmap) for what is not implemented yet.
+
+## Project status
+
+HIMAL is an actively developed app. Core playback (libmpv via `media_kit`), the
+recent/favorites library, settings and release builds for Windows, Linux, macOS,
+Android and iOS are in place; the web build is hosted on GitHub Pages. Casting,
+network streams, keyboard shortcuts, Picture-in-Picture, equalizer processing,
+playlist-file import and full UI translations are still on the roadmap. Details:
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/FORMATS.md](docs/FORMATS.md).
 
 ## Getting started
 
@@ -87,7 +95,7 @@ SRT, ASS/SSA, VTT, SUB, IDX, PGS (Blu-ray), DVD (VOBSUB), TTML, and embedded tex
 git clone https://github.com/khemraj73-coder/himal-video-player.git
 cd himal-video-player
 flutter pub get
-flutter run -d windows   # or linux, macos, ios, android
+flutter run -d windows   # or linux, macos, ios, android, chrome (web)
 ```
 
 ### Build release
@@ -97,6 +105,7 @@ flutter build linux
 flutter build macos
 flutter build apk
 flutter build ios
+flutter build web
 ```
 
 ## Architecture
@@ -106,20 +115,20 @@ lib/
 ├── main.dart                 # entry point
 ├── app.dart                  # MaterialApp + providers
 ├── core/
-│   ├── constants/            # app-wide constants
+│   ├── constants/            # app-wide constants and colors
+│   ├── platform/             # desktop vs web platform checks
+│   ├── services/             # update check service
 │   ├── theme/                # theming
-│   ├── utils/                # helpers
-│   └── services/             # platform services
+│   └── utils/                # playback helpers
 ├── features/
-│   ├── player/               # player screen, controller, widgets
-│   ├── playlist/
-│   ├── library/
-│   ├── settings/
-│   └── onboarding/
-└── widgets/                  # shared widgets
+│   ├── player/               # player screen, controller, media model
+│   └── settings/             # settings screen + controller
+└── screens/
+    └── home_screen.dart      # library / recent / favorites tabs
 ```
 
 State management via `provider`. Playback via `media_kit` (libmpv).
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the layer overview.
 
 ## Contributing
 
@@ -128,6 +137,14 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before
 ## Roadmap
 - [ ] Chromecast / DLNA casting
 - [ ] Network streams (HLS, DASH, RTSP, RTMP)
+- [ ] Playlist files (M3U, M3U8, PLS, XSPF) and playlist management screen
+- [ ] Keyboard shortcuts & media keys
+- [ ] Picture-in-Picture (PiP)
+- [ ] Volume / brightness gesture controls on mobile
+- [ ] Subtitle styling, sync adjustment and online search
+- [ ] Equalizer and audio-delay processing
+- [ ] UI translations (the language selector currently only stores a preference)
+- [ ] Apply saved settings (keep screen on, background play, subtitle style) in the player
 - [ ] Audio-only mode with background playback
 - [ ] Plugin system for custom decoders
 - [ ] Smart TV (Android TV / tvOS) builds

@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: HIMAL version
-      placeholder: "1.0.0"
+      placeholder: "1.2.1 (see Settings > About)"
     validations:
       required: true
   - type: dropdown
@@ -23,6 +23,7 @@ body:
         - macOS
         - iOS
         - Android
+        - Web
     validations:
       required: true
   - type: textarea

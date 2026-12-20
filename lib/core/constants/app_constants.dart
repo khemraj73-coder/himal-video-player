@@ -5,7 +5,7 @@ class AppConstants {
 
   static const String appName = 'HIMAL Video Player';
   static const String appTagline = 'Every format. Every device. Free forever.';
-  static const String appVersion = '1.2.0';
+  static const String appVersion = '1.2.1';
 
   // Developer branding (shown in Settings > About)
   static const String developerName = 'Khemraj Bhattarai';
@@ -48,6 +48,10 @@ class AppConstants {
     '1:1': 1.0,
     'Fill': -1, // sentinel for fill
   };
+
+  // PopupMenuButton reports a null selection value as a cancelled menu, so
+  // the 'Auto' aspect-ratio entry uses this sentinel and maps it back to null.
+  static const double autoAspectRatio = -2;
 
   // Seek bar
   static const int seekBarSegments = 1000;

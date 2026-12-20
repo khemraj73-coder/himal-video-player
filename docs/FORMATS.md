@@ -6,7 +6,10 @@ many more formats than listed.
 ## Containers
 MP4, MKV, AVI, MOV, WMV, FLV, WebM, TS, M2TS, MTS, MPG, MPEG, VOB, OGV, 3GP, 3G2,
 ASF, RM, RMVB, DIVX, F4V, M4V, MXF, DV, OGM, MKA, M4A, MP3, FLAC, WAV, OGG, OPUS,
-AAC, WMA, APE, ALAC, AIFF, CAF, DTS, AC3, EAC3, TTA, WV, and playlists (M3U, M3U8, PLS, XSPF).
+AAC, WMA, APE, ALAC, AIFF, CAF, DTS, AC3, EAC3, TTA, WV.
+
+Playlist files (M3U, M3U8, PLS, XSPF) are not imported yet; the in-app playlist
+is the queue of files you open.
 
 ## Video codecs
 H.264/AVC, H.265/HEVC, AV1, VP8, VP9, MPEG-1, MPEG-2, MPEG-4 Part 2, VC-1, Theora,
@@ -25,8 +28,8 @@ WMA, TTA, and channel layouts up to 7.1 + objects.
 - HLG (Hybrid Log-Gamma)
 - Dolby Vision (Profile 5, 7, 8) with tone mapping; passthrough where display supports it
 
-Tone mapping uses libmpv's `tone-mapping` (auto/mobius/reinhard/hable/gamma/clip/linear)
-and is configurable in settings.
+Tone mapping is handled by libmpv. Dedicated tone-mapping controls in the app
+settings are on the roadmap.
 
 ## Subtitles
 SRT, ASS/SSA, VTT, SUB, IDX/VOBSUB, PGS (Blu-ray), TTML/DFXP, and embedded

@@ -6,7 +6,7 @@ contributions of all kinds.
 ## How to contribute
 
 1. **Fork** the repository and create a branch from `main`.
-2. **Set up** your environment: install Flutter 3.19+, run `flutter pub get`.
+2. **Set up** your environment: install Flutter 3.50+, run `flutter pub get`.
 3. **Make your changes** with tests where applicable.
 4. **Run** `flutter analyze` and `flutter test` — both must pass.
 5. **Commit** with clear, descriptive messages (Conventional Commits preferred).
@@ -18,7 +18,7 @@ contributions of all kinds.
 git clone https://github.com/<you>/himal-video-player.git
 cd himal-video-player
 flutter pub get
-flutter create --project-name himal_video_player --platforms=android,ios,linux,macos,windows .
+flutter create --project-name himal_video_player --platforms=android,ios,linux,macos,windows,web .
 flutter run -d <device>
 ```
 

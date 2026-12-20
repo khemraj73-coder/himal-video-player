@@ -232,17 +232,19 @@ class _ControlsOverlay extends StatelessWidget {
                       ),
                       const Spacer(),
                       // Aspect ratio
-                      PopupMenuButton<double?>(
+                      PopupMenuButton<double>(
                         icon: const Icon(
                           Icons.aspect_ratio,
                           color: Colors.white,
                         ),
                         tooltip: 'Aspect ratio',
-                        onSelected: pc.setAspectRatio,
+                        onSelected: (value) => pc.setAspectRatio(
+                          value == AppConstants.autoAspectRatio ? null : value,
+                        ),
                         itemBuilder: (_) => AppConstants.aspectRatios.entries
                             .map(
                               (e) => PopupMenuItem(
-                                value: e.value,
+                                value: e.value ?? AppConstants.autoAspectRatio,
                                 child: Text(e.key),
                               ),
                             )
