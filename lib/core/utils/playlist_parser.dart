@@ -36,14 +36,9 @@ List<String> parsePlaylist(String contents, {String? extension}) {
 ///
 /// Absolute entries are left untouched: platform paths, Windows drive paths,
 /// UNC paths and URIs (`http:`, `smb:`, ...).
-List<String> resolvePlaylistPaths(
-  List<String> entries,
-  String? baseDirectory,
-) {
+List<String> resolvePlaylistPaths(List<String> entries, String? baseDirectory) {
   if (baseDirectory == null || baseDirectory.isEmpty) return entries;
-  return entries
-      .map((entry) => _resolveEntry(entry, baseDirectory))
-      .toList();
+  return entries.map((entry) => _resolveEntry(entry, baseDirectory)).toList();
 }
 
 String _resolveEntry(String entry, String baseDirectory) {

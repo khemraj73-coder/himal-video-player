@@ -134,10 +134,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final items = <MediaItem>[];
     var skippedPlaylists = 0;
     for (final file in result.files) {
-      final extension = p.extension(file.name).toLowerCase().replaceFirst(
-        '.',
-        '',
-      );
+      final extension = p
+          .extension(file.name)
+          .toLowerCase()
+          .replaceFirst('.', '');
       if (AppConstants.playlistExtensions.contains(extension)) {
         final imported = await _importPlaylist(file, extension);
         if (imported == null) {
@@ -212,10 +212,8 @@ class _HomeScreenState extends State<HomeScreen> {
     if (paths.isEmpty) return null;
     return paths
         .map(
-          (path) => MediaItem(
-            path: path,
-            title: p.basenameWithoutExtension(path),
-          ),
+          (path) =>
+              MediaItem(path: path, title: p.basenameWithoutExtension(path)),
         )
         .toList();
   }

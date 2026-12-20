@@ -32,10 +32,7 @@ void main() {
       playerShortcutForKey(LogicalKeyboardKey.arrowDown),
       PlayerShortcut.volumeDown,
     );
-    expect(
-      playerShortcutForKey(LogicalKeyboardKey.keyM),
-      PlayerShortcut.mute,
-    );
+    expect(playerShortcutForKey(LogicalKeyboardKey.keyM), PlayerShortcut.mute);
     expect(
       playerShortcutForKey(LogicalKeyboardKey.keyF),
       PlayerShortcut.fullscreen,
