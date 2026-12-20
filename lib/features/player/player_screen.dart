@@ -328,8 +328,8 @@ class _ControlsOverlay extends StatelessWidget {
                         onPressed: pc.toggleLoop,
                       ),
                       // Fullscreen (desktop)
-                      IconButton(
-                        icon: const Icon(Icons.fullscreen, color: Colors.white),
+                      const IconButton(
+                        icon: Icon(Icons.fullscreen, color: Colors.white),
                         onPressed: _toggleFullscreen,
                         tooltip: 'Fullscreen (F)',
                       ),
