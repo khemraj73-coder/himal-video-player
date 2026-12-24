@@ -585,10 +585,10 @@ packages:
     dependency: transitive
     description:
       name: safe_local_storage
-      sha256: "3cd690ddd02402b650d42c51151947ce7a7c876adf345b27d47349adcbd021bf"
+      sha256: "89dbd3ac1b98459b07dbfa101b918dff1a9ded737cb3e3724aaa41e8ff32fa90"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.8"
+    version: "2.0.9"
   screen_brightness_android:
     dependency: transitive
     description:
